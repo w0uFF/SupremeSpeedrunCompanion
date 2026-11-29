@@ -4,7 +4,7 @@
 
 Supreme Speedrun Companion (SSC) is a free-to-use, optional Windows mod in development for Supreme Snowboarding (Boarder Zone). It is designed to make practicing, recording, reviewing and submitting speedruns easier, without changing the original game's racing mechanics. It is not a replacement for Online Time Attack or a mandatory anti-cheat.
 
-> **Project status — 29 November 2026:** main v0.0.41-p0 has passed its isolated Windows and launcher validation, including run history and recovery. The v0.0.42-p0 candidate adds run naming and favorites; its integration tests are pending. **Not yet playable or installable.** Continue using your normal game and recording tools.
+> **Project status — 29 November 2026:** main v0.0.41-p0 has passed its isolated Windows and launcher validation, including run history and recovery. The v0.0.42-p0 candidate adds run naming and favorites; its isolated Windows implementation tests have passed; final documentation validation and promotion remain pending. **Not yet playable or installable.** Continue using your normal game and recording tools.
 
 ## Where are we now?
 
@@ -32,7 +32,7 @@ The integrated history foundation has passed Windows Debug and Release tests, in
 
 ### Next milestone: organizing the runs you want to keep
 
-The annotation candidate lets a future run-library screen rename an indexed attempt or explicitly mark it as a favorite. These edits are kept separate from race times and evidence. If the selected run has changed, or saving cannot be confirmed, the controller reports that problem instead of silently overwriting another edit or claiming success. The current tests use a simulated repository; a real storage connection and in-game controls still need to be tested.
+The annotation candidate lets a future run-library screen rename an indexed attempt or explicitly mark it as a favorite. These edits are kept separate from race times and evidence. If the selected run has changed, or saving cannot be confirmed, the controller reports that problem instead of silently overwriting another edit or claiming success. The controller has passed isolated Windows Debug and Release tests using a simulated repository; a real storage connection and in-game controls still need to be tested.
 
 ## What you will be able to do
 
@@ -86,7 +86,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure --no-tests=error
 ```
 
-Validated T50 has 61 core test targets passing in each Windows configuration. T51 adds one annotation test (62 expected; integration validation pending). T50 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
+Validated T50 has 61 core test targets passing in each Windows configuration. T51 adds one annotation test (62 passed in both configurations; final documentation validation pending). T50 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
 
 - [Project status](PROJECT_STATUS.md), [changelog](CHANGELOG.md), [test matrix](docs/testing/TEST_MATRIX.md) — precise revisions and executed evidence.
 - [Architecture](docs/architecture/MODULES.md), [recording feasibility](docs/architecture/RECORDING_FEASIBILITY.md), [engine map](docs/engine/ENGINE_MAP.md) — technical design and research.
