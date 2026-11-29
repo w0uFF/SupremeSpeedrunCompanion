@@ -4,7 +4,7 @@
 
 Supreme Speedrun Companion (SSC) is a free-to-use, optional Windows mod in development for Supreme Snowboarding (Boarder Zone). It is designed to make practicing, recording, reviewing and submitting speedruns easier, without changing the original game's racing mechanics. It is not a replacement for Online Time Attack or a mandatory anti-cheat.
 
-> **Project status — 29 November 2026:** validated main v0.0.40-p0 has passed isolated Windows and launcher fixture checks. The v0.0.41-p0 history candidate awaits validation. **Not yet playable or installable.** Continue using your normal game and recording tools.
+> **Project status — 29 November 2026:** validated main v0.0.40-p0 has passed isolated Windows and launcher fixture checks. The v0.0.41-p0 history candidate has passed isolated implementation checks; final documentation validation and promotion remain pending. **Not yet playable or installable.** Continue using your normal game and recording tools.
 
 ## Where are we now?
 
@@ -26,9 +26,9 @@ The validated v0.0.40-p0 baseline includes private recording output reservations
 
 We also verified repeated HD test-window recordings of 600, 1,200 and 600 frames, cancellation and simulated failures, and recovery after destroying a capture target. Synthetic audio encoding passes, but real game-audio capture is not yet verified. The test runner lacks a usable playback endpoint for one audio sample test.
 
-### Next milestone: finding and reviewing your attempts
+### Latest development milestone: finding and reviewing your attempts
 
-The history candidate reads recent indexed attempts, filters by category, status or favorite, and sorts comparable times without mixing timing methods. It distinguishes missing records from unreadable data and reports incomplete or conflicting recording and archive states. It cannot yet discover real gameplay attempts, repair files, prove a personal record or open a native menu. GPT B is separately developing durable recording metadata so interrupted recordings can eventually be recovered with their context, not just their video files.
+The isolated history candidate has passed Windows Debug and Release tests. It reads recent indexed attempts, filters by category, status or favorite, and sorts comparable times without mixing timing methods. It distinguishes missing records from unreadable data and reports incomplete or conflicting recording and archive states. It cannot yet discover real gameplay attempts, repair files, prove a personal record or open a native menu. GPT B is separately developing durable recording metadata so interrupted recordings can eventually be recovered with their context, not just their video files.
 
 ## What you will be able to do
 
@@ -82,7 +82,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure --no-tests=error
 ```
 
-Validated T49 has 60 core test targets per Windows configuration; T50 adds one history test (61 expected, not yet executed). T49 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
+Validated T49 has 60 core test targets per Windows configuration; T50 adds one history test (61 passed in both Windows configurations). T49 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
 
 - [Project status](PROJECT_STATUS.md), [changelog](CHANGELOG.md), [test matrix](docs/testing/TEST_MATRIX.md) — precise revisions and executed evidence.
 - [Architecture](docs/architecture/MODULES.md), [recording feasibility](docs/architecture/RECORDING_FEASIBILITY.md), [engine map](docs/engine/ENGINE_MAP.md) — technical design and research.
