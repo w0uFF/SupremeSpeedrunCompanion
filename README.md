@@ -4,7 +4,7 @@
 
 Supreme Speedrun Companion (SSC) is a free-to-use, optional Windows mod in development for Supreme Snowboarding (Boarder Zone). It is designed to make practicing, recording, reviewing and submitting speedruns easier, without changing the original game's racing mechanics. It is not a replacement for Online Time Attack or a mandatory anti-cheat.
 
-> **Project status — 29 November 2026:** main v0.0.41-p0 has passed its isolated Windows and launcher validation, including run history and recovery. The v0.0.42-p0 candidate adds run naming and favorites; its isolated Windows implementation tests have passed; final documentation validation and promotion remain pending. **Not yet playable or installable.** Continue using your normal game and recording tools.
+> **Project status — 29 November 2026:** main v0.0.42-p0 passed isolated Windows and launcher checks, including naming and favorites. The v0.0.43-p0 candidate adds the offline archive exchange controller and has passed its corrected isolated Windows and launcher checks; final documentation validation and promotion are pending. **Not yet playable or installable.** Continue using your normal game and recording tools.
 
 ## Where are we now?
 
@@ -16,8 +16,8 @@ The technical foundations are becoming reliable. The next major challenge is con
 | Automatic and manual recording | Recorder logic and isolated Windows video capture tested; incomplete recordings preserved in separate tests | Connect actual game window, start/finish events, codec and audio; verify long sessions |
 | Original game time (IGT) and independent real time (RTA) | Original timing and result text traced through render submission; independent timing primitives tested offline | Confirm exact displayed time, player identity, restart/reset and result-frame capture in game |
 | Input and race information overlay | Offline composition and typed track/difficulty presentation tested | Feed verified live input and actual loaded track/difficulty to recordings |
-| Run history and personal records | Database, offline history filters and recovery views tested; run naming and favorite edits are the next test candidate | Connect real completed attempts, video/replay playback and in-game library controls |
-| Local submission packages and moderator review | Experimental archive creation and checks tested; exchange and validator candidates awaiting integration | Bind real evidence to attempts, test import/export and representative moderator examples |
+| Run history and personal records | Database, offline history filters and recovery views tested; run naming and favorite edits validated offline | Connect real completed attempts, video/replay playback and in-game library controls |
+| Local submission packages and moderator review | Experimental archive creation and checks tested; exchange controller passed initial isolated tests; validator queued | Bind real evidence to attempts, test import/export and representative moderator examples |
 | Compatibility and settings | Profile editor and isolated Community Launcher loader fixture tested; supplied Display Config and keyboard-patch fingerprints confirmed | Verify actual installed loader, reversible disabled/install/rollback behavior and game performance |
 
 ### Latest validated milestone: recordings that survive interruptions
@@ -30,9 +30,15 @@ We also verified repeated HD test-window recordings of 600, 1,200 and 600 frames
 
 The integrated history foundation has passed Windows Debug and Release tests, including postmerge validation. It reads recent indexed attempts, filters by category, status or favorite, and sorts comparable times without mixing timing methods. It distinguishes missing records from unreadable data and reports incomplete or conflicting recording and archive states. It cannot yet discover real gameplay attempts, repair files, prove a personal record or open a native menu. GPT B is separately developing durable recording metadata so interrupted recordings can eventually be recovered with their context, not just their video files.
 
-### Next milestone: organizing the runs you want to keep
+### Validated milestone: organizing the runs you want to keep
 
-The annotation candidate lets a future run-library screen rename an indexed attempt or explicitly mark it as a favorite. These edits are kept separate from race times and evidence. If the selected run has changed, or saving cannot be confirmed, the controller reports that problem instead of silently overwriting another edit or claiming success. The controller has passed isolated Windows Debug and Release tests using a simulated repository; a real storage connection and in-game controls still need to be tested.
+The validated offline annotation controller lets a future run-library screen rename an indexed attempt or explicitly mark it as a favorite. These edits are kept separate from race times and evidence. If the selected run has changed, or saving cannot be confirmed, the controller reports that problem instead of silently overwriting another edit or claiming success. The controller has passed isolated Windows Debug and Release tests using a simulated repository; a real storage connection and in-game controls still need to be tested.
+
+### Current milestone: moving recorded attempts between libraries
+
+The isolated Windows-tested exchange controller prepares explicit import and exact-byte export of supported nonlocal archives. It checks the selected run and archive identity again before requesting a copy, refuses conflicting destinations, and reports uncertain results rather than silently retrying. Its tests use simulated storage; actual safe file selection, verified ZIP/index binding and in-game controls are still outstanding. It does not upload submissions or establish competition eligibility.
+
+GPT B has also published a partial Linux terminal-metadata journal candidate. This is preparatory work for recovering recording context after interruptions; it is not yet a usable Windows recovery feature. Windows successor development is authorized but not yet validated. An existing developer compiler issue in the profile codec has been corrected and independently tested on Linux without changing saved settings or their format.
 
 ## What you will be able to do
 
@@ -50,10 +56,10 @@ The project uses two ChatGPT-assisted development streams, with human oversight 
 
 | Workstream | Current work | Remaining milestones |
 |---|---|---|
-| GPT A — Game integration and validation | Integrate run naming and favorites; maintain compatibility and trace original timing, player identity and result presentation | Actual loader and rollback, safe native menu/track/controller observations, live IGT/RTA and capture binding, gameplay performance, final integration and release checks |
+| GPT A — Game integration and validation | Integrate explicit archive exchange; maintain compatibility and trace original timing, player identity and result presentation | Actual loader and rollback, safe native menu/track/controller observations, live IGT/RTA and capture binding, gameplay performance, final integration and release checks |
 | GPT B — Recording and offline tools | Recorder, overlays, run library and archive features; terminal record format source-reviewed; durable journal development authorized | Validate terminal encoding in integration; implement and review durable storage, then separately address identity allocation and recovery; integrate annotations, exchange, validator, playback and comparison features with GPT A |
 
-The validated integration baseline is v0.0.41-p0; GPT B has authorization to synchronize safely. GPT B's additional feature candidates are not all in main yet. The integration queue and exact evidence are maintained in [project status](PROJECT_STATUS.md), [roadmap](docs/product/ROADMAP.md) and the [test matrix](docs/testing/TEST_MATRIX.md).
+The validated integration baseline is v0.0.42-p0; GPT B has synchronized to this baseline. GPT B's additional feature candidates are not all in main yet. The integration queue and exact evidence are maintained in [project status](PROJECT_STATUS.md), [roadmap](docs/product/ROADMAP.md) and the [test matrix](docs/testing/TEST_MATRIX.md).
 
 ## What needs to happen before a public build?
 
@@ -86,7 +92,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure --no-tests=error
 ```
 
-Validated T50 has 61 core test targets passing in each Windows configuration. T51 adds one annotation test (62 passed in both configurations; final documentation validation pending). T50 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
+Validated T51 has 62 core test targets passing in each Windows configuration. The original T52 candidate passed 63 core tests in each Windows configuration; its portability correction passed strict Linux codec and cross-language conformance tests. The corrected candidate also passed the complete isolated Windows suite, including 22 capture cases with the existing audio skip; final documentation validation is pending. T51 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
 
 - [Project status](PROJECT_STATUS.md), [changelog](CHANGELOG.md), [test matrix](docs/testing/TEST_MATRIX.md) — precise revisions and executed evidence.
 - [Architecture](docs/architecture/MODULES.md), [recording feasibility](docs/architecture/RECORDING_FEASIBILITY.md), [engine map](docs/engine/ENGINE_MAP.md) — technical design and research.
