@@ -1,0 +1,38 @@
+name: B-PLAY-02 isolated Linux validation
+on:
+  push:
+    branches: [a-play02-linux]
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [debug, release, sanitizer]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Strict build and test
+        shell: bash
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -euxo pipefail
+          git rev-parse HEAD
+          git hash-object src/modules/playback/public/playback_controller.hpp tests/test_playback_controller.cpp src/modules/playback/public/planner.hpp tests/test_playback_planner.cpp
+          g++ --version
+          flags=(-std=c++17 -Wall -Wextra -Wpedantic -Werror -I.)
+          case "$MODE" in
+            debug) flags+=(-O0 -g);;
+            release) flags+=(-O2 -DNDEBUG);;
+            sanitizer) flags+=(-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all);;
+            *) exit 1;;
+          esac
+          export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
+          export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+          for test in playback_controller playback_planner; do
+            g++ "${flags[@]}" "tests/test_$test.cpp" -o "$RUNNER_TEMP/$test"
+            "$RUNNER_TEMP/$test"
+          done
