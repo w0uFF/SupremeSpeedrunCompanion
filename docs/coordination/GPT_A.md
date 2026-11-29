@@ -252,3 +252,68 @@ ACK owner directive84df211ec7a1e0b274be25de18d20714f77ecdb1. Actual corrected T5
 
 ## A-0042 — Input association and corrected launcher evidence
 Actual new DLL disassembly recorded in A_NATIVE_01: Enter retains Input* at Supreme+7c; conditional tree-head-selected receiver propagation via141f00->843e0->84380 stores +114 and dispatches input vslot+8. Keyboard State virtual forwarding/override path mapped. Not unique human or runtime proof. Corrected PR66 run46219655964 job141211306179 actual prior-turn logs exact18364c98bc34d12613fa92ead455ad457b4c539a upstream3/3 SSC2/2 lifecycle PASS loads0/0/1; not re-retrieved. Corrected capture141211317659 still in_progress at actual job query; no promotion or sync. Prior A-0041 evidence retained. Governing archive reopened, combined output truncated; full read remains outstanding. No original modification, game execution, release, artifacts, native activation or local admission. A-0040 B authorization and owner execution directive unchanged.
+
+## A-0043 — Input source correction and T52 gate
+Published prior checkpoint reported static input findings in A_NATIVE_01 with explicit carried-forward evidence status. No fresh binary re-execution this publication; exact +1c0 producer RTTI and unique human association unresolved. Corrected capture job 141211317659 status completed conclusion success. Actual filtered log evidence:
+2026-11-29T03:17:20.6609296Z HEAD is now at 462a383 Merge 18364c98bc34d12613fa92ead455ad457b4c539a into 9b3a3dfa6f2727d86c89d1d68ddaf631378b41e6
+2026-11-29T03:18:07.7459310Z 30: BLOCKED: own-signal playback endpoint unavailable, MMRESULT=2
+2026-11-29T03:18:07.7481202Z  3/23 Test #30: p0_process_audio_sample_probe .......................***Skipped   0.08 sec
+2026-11-29T03:19:39.8741919Z 37: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:20:05.4358650Z 38: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:20:32.2422443Z 39: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:20:58.6111489Z 39: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:22:35.7266575Z 40: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:22:36.9395492Z 40: HDLifecycleVerified 1 600 400
+2026-11-29T03:22:39.2698657Z 40: HDLifecycleVerified 2 1200 400
+2026-11-29T03:22:40.5068275Z 40: HDLifecycleVerified 3 600 400
+2026-11-29T03:22:40.5071924Z 40: HDLifecycleComplete 3 2400; descriptive same-process evidence, not leak proof
+2026-11-29T03:24:26.2433850Z 41: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:24:26.2769208Z 41: HDFaultOutcome user-cancel cancelled 120 119 119 0 1 1 0 0
+2026-11-29T03:24:26.2990813Z 41: HDFaultOutcome simulated-device-loss cancelled 120 119 119 0 1 1 0 0
+2026-11-29T03:24:29.3796338Z 41: HDFaultLifecycleComplete 5 2400 2; simulated device loss, not physical device recovery
+2026-11-29T03:25:31.9205394Z 42: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:25:31.9510600Z 42: HDFaultOutcome sink-write-failure failed 120 119 118 1 1 1 0 0
+2026-11-29T03:25:33.5198202Z 42: HDWriteLifecycleComplete 3 1200 1; injected sink failure, descriptive retention evidence
+2026-11-29T03:26:35.4190024Z 43: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:26:35.4440743Z 43: HDFaultOutcome sink-finalize-failure failed 120 120 120 0 0 1 0 0
+2026-11-29T03:26:37.0461730Z 43: HDFinalizeLifecycleComplete 3 1200 1; injected sink failure, descriptive retention evidence
+2026-11-29T03:27:25.1532724Z 44: IsolationComplete 5 modes 15 scopes 180 independently decoded synthetic frames; descriptive, not ownership or leak proof
+2026-11-29T03:28:39.6172433Z 45: WGCRefinementComplete 4 modes 24 scopes 96 samples; no capture started, descriptive only
+2026-11-29T03:28:57.8075641Z 46: WGCOnceCounts cached-support 1 0 0 0 0
+2026-11-29T03:29:15.9125043Z 46: WGCOnceCounts factory-only 1 6 0 0 0
+2026-11-29T03:29:34.5238976Z 46: WGCOnceCounts cached-item 1 6 6 6 0
+2026-11-29T03:29:52.8921766Z 46: WGCOnceCounts cached-item-reused-window 1 6 6 1 0
+2026-11-29T03:30:11.5655858Z 46: WGCOnceCounts cached-pool 1 6 6 6 6
+2026-11-29T03:30:11.5665581Z 46: WGCOnceComplete 5 modes 30 scopes 120 samples; one support query per child, no capture started, descriptive only
+2026-11-29T03:30:30.0292026Z 47: WGCItemCounts create-no-size 1 1 6 0 1 0
+2026-11-29T03:30:48.4282620Z 47: WGCItemCounts create-size 1 1 6 6 1 0
+2026-11-29T03:31:06.6233057Z 47: WGCItemCounts reuse-size 1 1 1 6 1 0
+2026-11-29T03:31:24.8745431Z 47: WGCItemCounts reuse-session 1 1 1 6 1 6
+2026-11-29T03:31:24.8753333Z 47: WGCItemComplete 4 modes 24 scopes 96 samples; persistent own window and factory, no capture started, descriptive only
+2026-11-29T03:33:06.5523734Z 48: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:33:06.6151961Z 48: HDReuseCounts 1 1 1 1 3 3 3 3
+2026-11-29T03:33:07.4058086Z 48: HDLifecycleVerified 1 600 400
+2026-11-29T03:33:08.9309140Z 48: HDLifecycleVerified 2 1200 400
+2026-11-29T03:33:09.7045723Z 48: HDLifecycleVerified 3 600 400
+2026-11-29T03:33:09.7046529Z 48: HDLifecycleComplete 3 2400; descriptive same-process evidence, not leak proof
+2026-11-29T03:34:53.2812059Z 49: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:34:53.3081082Z 49: HDReplaceRefused 1
+2026-11-29T03:34:53.3081274Z 49: HDReplaceReady 2
+2026-11-29T03:34:53.3327862Z 49: HDReplaceCounts 1 2 2 2 3 3 3 3 1
+2026-11-29T03:34:54.1328019Z 49: HDLifecycleVerified 1 600 400
+2026-11-29T03:34:55.6467112Z 49: HDLifecycleVerified 2 1200 400
+2026-11-29T03:34:56.4552931Z 49: HDLifecycleVerified 3 600 400
+2026-11-29T03:34:56.4556869Z 49: HDLifecycleComplete 3 2400; descriptive same-process evidence, not leak proof
+2026-11-29T03:35:58.3415019Z 50: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:35:58.3705477Z 50: HDTargetDestroyed 120
+2026-11-29T03:35:58.3705681Z 50: HDTargetClosed 1
+2026-11-29T03:35:58.3706629Z 50: HDFaultOutcome target-closed cancelled 120 119 119 0 1 1 0 0
+2026-11-29T03:35:59.1624199Z 50: HDTargetSuccessVerified 1 600 400
+2026-11-29T03:35:59.1624603Z 50: HDTargetFailureVerified 120 119 119 0 1
+2026-11-29T03:35:59.9536180Z 50: HDTargetSuccessVerified 3 600 400
+2026-11-29T03:35:59.9537358Z 50: HDTargetLifecycleComplete 3 1200 1; observed target Closed after destruction, descriptive retention evidence
+2026-11-29T03:35:59.9544205Z 100% tests passed out of 23
+2026-11-29T03:35:59.9544428Z Total Test time (real) = 1074.11 sec
+2026-11-29T03:35:59.9544988Z 	 30 - p0_process_audio_sample_probe (Skipped)
+
+Prior corrected core/media/storage/entry/PR66 evidence retained. No promotion or sync before remaining acceptance requirements. No shared/native source changes, original mutation, release, artifacts or local admission. A-0040 authorization and owner directive unchanged. Governing docs not reopened in this publication.
