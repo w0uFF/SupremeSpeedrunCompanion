@@ -331,3 +331,67 @@ Actual new binary and original menu-label analysis recorded in A_NATIVE_01. Seve
 Exact R7 implementation6c9050eeb3d74aa149f4cb1de1d2c5c3d3f69a57 tree2c7a87482b11b1363af92af951cfc0a61b39cf20, B-0026 headc45a3e468e757eb07a320252b1c3accbd88eb527. Isolated A branch a-terminal-r7-windows commit87a44d3eb8cd8acd00645cdd450bdfb22f015420 treef430911f7542c6b5ee2a5a8225007e439559d79b, exact parent R7, nontruncated 322->321 blob comparison: only dedicated workflow addition and two ordinary workflow removals; all source unchanged. Actual Windows run46222452805 job141220001075 logs independently inspected: Windows Server2022 fixed local NTFS, VS2022 17.14.45 x86, exact adapter434824e91038dc193f929eda34ecffafdd7a81fc/test8579f61e5a27360881b3e81244fd42afec6556c8/policy0893742939881b5123c5417f8c854bf68bb6e7f5. Strict /W4 /WX Debug and Release compilation PASS, eight portable policy groups PASS, Debug native runtime FAIL "terminal private owner/DACL required" exit1; Release runtime and OBSERVE directory flush NOT_RUN. Parent scratch ACL shown owner-only; child directory created and preserved before failure. Default security attributes in Root::CreateDirectoryW and raw::CreateFileW are a strong fixture-provisioning hypothesis, not confirmed exact failed predicate. Hosted runner token elevation status not established. No durability or successful native staging claim. R6 POSIX recovered-alias file fsync/readback/close before namespace confirmation and unlink correction statically accepted, independent execution outstanding. R7 probe preserves uncertain result and exact physical alias regardless of flush result; no namespace contract established. Full Windows adapter review remains partial.
 AUTHORIZATION effective upon publication: GPT B R8 from exact B-0026, modify only tests/test_terminal_journal.cpp, src/modules/recorder/TERMINAL_PERSISTENCE_PROPOSAL.md and own GPT_B.md. Diagnose TokenUser versus TokenOwner and exact owner/DACL predicate with bounded diagnostics; explicit owner-only security descriptors for child directories and ordinary synthetic files, preserve intentional unsafe ACL/reparse negatives and all existing checks. Do not weaken adapter or policy. Strict Linux Debug/Release regression, publish exact source/evidence for A-owned isolated Windows x86 /W4 /WX Debug/Release execution. No elevation, volume flush, alias removal or durable acknowledgement. A owns CI; report actual OBSERVE output and alias preservation only when executed. Preserve failed logs, no Actions artifact transfers.
 PARALLEL AUTHORIZATION B-PLAY-02: after reading governing docs and existing B-PLAY-01 planner, implement feature-local pure C++17 explicit user-request video playback controller with injected read-only selection/verification and fake launch port. New paths only src/modules/playback/public/playback_controller.hpp, tests/test_playback_controller.cpp, src/modules/playback/PLAYBACK_CONTROLLER.md plus own journal. Reuse planner, immutable selected run/media identity and fresh recheck, explicit capability, no implicit retries, distinguish stale/changed/missing/unsupported/unavailable/refused/uncertain launch acknowledgement. Test valid and negative requests, strict Debug/Release, sanitizer and existing planner regressions. No actual process execution, shell, extraction, native replay, network, production wiring, shared CMake/CI/schema changes, allocator, admission, release or unauthorized sync. Preserve R8 and B-PLAY-02 as separate implementation commits; report player-facing impact to A for next substantive README. Owner efficiency directive applies: execute, test, publish within same turn where feasible, avoid duplicate planning. Both governing docs must be read before development. A remains responsible for integration, T52 promotion, native research and public README. HUMAN VERIFICATION NOT REQUIRED. All G1-G6, COMMUNITY-001, DEMO-TRACK-01, audio/license, existing competition rules, optionality and manual fallback preserved. No changes to main or B branch by A.
+
+## A-0048 — Actual downstream state-dispatch research
+New actual container hash/objdump evidence recorded in A_NATIVE_01. Both governing archive members opened, combined display truncated; full reread not established. No typed action interface implemented yet, no unique human ownership or mouse/joystick named semantics established. Final capture completed success
+2026-11-29T03:42:49.2595688Z HEAD is now at f48b3e8 Merge 673273f22694a5a9cfce2c71ebd2872fa4af7451 into 9b3a3dfa6f2727d86c89d1d68ddaf631378b41e6
+2026-11-29T03:43:35.7425189Z 30: BLOCKED: own-signal playback endpoint unavailable, MMRESULT=2
+2026-11-29T03:43:35.7446149Z  3/23 Test #30: p0_process_audio_sample_probe .......................***Skipped   0.07 sec
+2026-11-29T03:45:06.3711027Z 37: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:45:31.8214873Z 38: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:45:58.2240419Z 39: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:46:24.0935429Z 39: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:47:57.4070733Z 40: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:47:58.2299734Z 40: HDLifecycleVerified 1 600 400
+2026-11-29T03:47:59.7316853Z 40: HDLifecycleVerified 2 1200 400
+2026-11-29T03:48:00.5347612Z 40: HDLifecycleVerified 3 600 400
+2026-11-29T03:48:00.5350692Z 40: HDLifecycleComplete 3 2400; descriptive same-process evidence, not leak proof
+2026-11-29T03:49:45.8023288Z 41: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:49:45.8345323Z 41: HDFaultOutcome user-cancel cancelled 120 119 119 0 1 1 0 0
+2026-11-29T03:49:45.8504868Z 41: HDFaultOutcome simulated-device-loss cancelled 120 119 119 0 1 1 0 0
+2026-11-29T03:49:48.9066716Z 41: HDFaultLifecycleComplete 5 2400 2; simulated device loss, not physical device recovery
+2026-11-29T03:50:52.9793386Z 42: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:50:53.0057611Z 42: HDFaultOutcome sink-write-failure failed 120 119 118 1 1 1 0 0
+2026-11-29T03:50:54.5088006Z 42: HDWriteLifecycleComplete 3 1200 1; injected sink failure, descriptive retention evidence
+2026-11-29T03:51:56.7326589Z 43: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:51:56.7585823Z 43: HDFaultOutcome sink-finalize-failure failed 120 120 120 0 0 1 0 0
+2026-11-29T03:51:58.2911898Z 43: HDFinalizeLifecycleComplete 3 1200 1; injected sink failure, descriptive retention evidence
+2026-11-29T03:52:46.1110212Z 44: IsolationComplete 5 modes 15 scopes 180 independently decoded synthetic frames; descriptive, not ownership or leak proof
+2026-11-29T03:54:00.5734083Z 45: WGCRefinementComplete 4 modes 24 scopes 96 samples; no capture started, descriptive only
+2026-11-29T03:54:18.7291412Z 46: WGCOnceCounts cached-support 1 0 0 0 0
+2026-11-29T03:54:36.8107886Z 46: WGCOnceCounts factory-only 1 6 0 0 0
+2026-11-29T03:54:55.4181328Z 46: WGCOnceCounts cached-item 1 6 6 6 0
+2026-11-29T03:55:13.7976052Z 46: WGCOnceCounts cached-item-reused-window 1 6 6 1 0
+2026-11-29T03:55:32.4547378Z 46: WGCOnceCounts cached-pool 1 6 6 6 6
+2026-11-29T03:55:32.4554597Z 46: WGCOnceComplete 5 modes 30 scopes 120 samples; one support query per child, no capture started, descriptive only
+2026-11-29T03:55:50.8851284Z 47: WGCItemCounts create-no-size 1 1 6 0 1 0
+2026-11-29T03:56:09.2651752Z 47: WGCItemCounts create-size 1 1 6 6 1 0
+2026-11-29T03:56:27.4485617Z 47: WGCItemCounts reuse-size 1 1 1 6 1 0
+2026-11-29T03:56:45.6812188Z 47: WGCItemCounts reuse-session 1 1 1 6 1 6
+2026-11-29T03:56:45.6821334Z 47: WGCItemComplete 4 modes 24 scopes 96 samples; persistent own window and factory, no capture started, descriptive only
+2026-11-29T03:58:28.2213801Z 48: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T03:58:28.2768926Z 48: HDReuseCounts 1 1 1 1 3 3 3 3
+2026-11-29T03:58:29.0398838Z 48: HDLifecycleVerified 1 600 400
+2026-11-29T03:58:30.4792888Z 48: HDLifecycleVerified 2 1200 400
+2026-11-29T03:58:31.2709911Z 48: HDLifecycleVerified 3 600 400
+2026-11-29T03:58:31.2711934Z 48: HDLifecycleComplete 3 2400; descriptive same-process evidence, not leak proof
+2026-11-29T04:00:11.8198801Z 49: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T04:00:11.8463965Z 49: HDReplaceRefused 1
+2026-11-29T04:00:11.8464156Z 49: HDReplaceReady 2
+2026-11-29T04:00:11.8708353Z 49: HDReplaceCounts 1 2 2 2 3 3 3 3 1
+2026-11-29T04:00:12.6295188Z 49: HDLifecycleVerified 1 600 400
+2026-11-29T04:00:14.1108399Z 49: HDLifecycleVerified 2 1200 400
+2026-11-29T04:00:14.8756414Z 49: HDLifecycleVerified 3 600 400
+2026-11-29T04:00:14.8757801Z 49: HDLifecycleComplete 3 2400; descriptive same-process evidence, not leak proof
+2026-11-29T04:01:17.0772486Z 50: HDDisplayRestore 1024 768 32 64 0 0
+2026-11-29T04:01:17.1071560Z 50: HDTargetDestroyed 120
+2026-11-29T04:01:17.1071760Z 50: HDTargetClosed 1
+2026-11-29T04:01:17.1072749Z 50: HDFaultOutcome target-closed cancelled 120 119 119 0 1 1 0 0
+2026-11-29T04:01:17.8811847Z 50: HDTargetSuccessVerified 1 600 400
+2026-11-29T04:01:17.8812242Z 50: HDTargetFailureVerified 120 119 119 0 1
+2026-11-29T04:01:18.6654910Z 50: HDTargetSuccessVerified 3 600 400
+2026-11-29T04:01:18.6656062Z 50: HDTargetLifecycleComplete 3 1200 1; observed target Closed after destruction, descriptive retention evidence
+2026-11-29T04:01:18.6662709Z 100% tests passed out of 23
+2026-11-29T04:01:18.6662928Z Total Test time (real) = 1064.71 sec
+2026-11-29T04:01:18.6663436Z 	 30 - p0_process_audio_sample_probe (Skipped)
+A-0047 B authorizations unchanged. No main promotion or sync in this checkpoint; no original modification, native activation, release or local admission.
