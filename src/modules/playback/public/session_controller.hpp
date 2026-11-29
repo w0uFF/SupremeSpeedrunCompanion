@@ -1,6 +1,7 @@
 #pragma once
 #include "src/modules/playback/public/playback_controller.hpp"
 #include <limits>
+#include <array>
 
 namespace supreme::playback {
 // Single serialized owner; no reentrant backend calls. Identity is local to
@@ -28,6 +29,8 @@ public:
     // within its lifetime. A refused reply promises no effect.
     virtual EstablishReply establish(const Plan&,std::uint64_t generation)=0;
     virtual LaunchAck transport(const SessionIdentity&,const Intent&)=0;
+    // Exact identity only; repeated explicit closure must be safe even if
+    // a prior uncertain close already took effect. Accepted confirms closure.
     virtual LaunchAck close(const SessionIdentity&)=0;
 };
 enum class SessionPhase { absent, ready, paused, quarantined, closed, unresolved };
@@ -39,6 +42,20 @@ class SessionController final {
     std::uint64_t generation_=0;
     SessionPhase phase_=SessionPhase::absent;
     std::optional<SessionOffer> active_;
+    static constexpr std::size_t max_attempts_=256;
+    std::array<std::array<char,32>,max_attempts_> seen_tokens_{};
+    std::size_t seen_count_=0;
+    bool remember_token(const std::string& token) noexcept {
+        if(token.size()!=32 || seen_count_==seen_tokens_.size())return false;
+        for(std::size_t i=0;i<seen_count_;++i){
+            bool equal=true;
+            for(std::size_t j=0;j<32;++j)if(seen_tokens_[i][j]!=token[j])equal=false;
+            if(equal)return false;
+        }
+        for(std::size_t j=0;j<32;++j)seen_tokens_[seen_count_][j]=token[j];
+        ++seen_count_;
+        return true;
+    }
     static SessionResult rejection(State state) noexcept {
         switch(state) {
         case State::invalid_request:return SessionResult::invalid_request;
@@ -78,7 +95,7 @@ public:
             return SessionResult::invalid_request;
         if(request.selection.member.kind!=Kind::video)return SessionResult::unsupported;
         if(!backend_)return SessionResult::unavailable;
-        if(generation_==std::numeric_limits<std::uint64_t>::max())return SessionResult::unavailable;
+        if(generation_>=max_attempts_)return SessionResult::unavailable;
         const Selection expected=request.selection;
         const auto result=planner_.plan(expected,Intent{});
         if(result.state!=State::planned)return rejection(result.state);
@@ -90,7 +107,6 @@ public:
         // If establishment might have created an unidentifiable session, block
         // this controller permanently rather than inventing a safe close token.
         phase_=SessionPhase::unresolved;
-        const auto previous_token=active_?active_->identity.token:std::string{};
         active_.reset();
         try {
             auto reply=backend_->establish(*result.plan,next);
@@ -99,7 +115,7 @@ public:
                 return SessionResult::refused;
             }
             if(!reply.offer || !valid_offer(*reply.offer,*result.plan,next) ||
-               reply.offer->identity.token==previous_token)return SessionResult::uncertain;
+               !remember_token(reply.offer->identity.token))return SessionResult::uncertain;
             active_.emplace(std::move(*reply.offer));
             if(reply.ack==LaunchAck::accepted){
                 phase_=SessionPhase::ready;
@@ -107,7 +123,7 @@ public:
             }
             phase_=SessionPhase::quarantined;
             return SessionResult::uncertain;
-        }catch(...){return SessionResult::uncertain;}
+        }catch(...){active_.reset();phase_=SessionPhase::unresolved;return SessionResult::uncertain;}
     }
     SessionResult transport(const SessionIdentity& id,const Intent& intent) {
         if(!matches(id))return SessionResult::stale;
@@ -157,6 +173,9 @@ public:
         if(phase_==SessionPhase::closed)return SessionResult::already_closed;
         if(phase_!=SessionPhase::ready && phase_!=SessionPhase::paused &&
            phase_!=SessionPhase::quarantined)return SessionResult::illegal_transition;
+        // An explicit close on a quarantined identity is permitted only because
+        // the backend contract requires identity-scoped, idempotent closure.
+        // Refusal cannot prove that an earlier uncertain close had no effect.
         // No archive recheck: closure of the exact backend identity remains
         // available even if the underlying archive is gone.
         try {
