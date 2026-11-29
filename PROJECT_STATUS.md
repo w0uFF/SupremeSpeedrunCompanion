@@ -1,6 +1,6 @@
 # Project status
 
-Current candidate v0.0.41-p0 (P0-T50), VERIFIED_AUTOMATED implementation; final documentation validation pending. Verified main v0.0.40-p0 e31a6e4a8c34d87d3fd29ef37e96f71f7a6de8bb. G1/G2/audio/license blocked. Earlier entries below are historical.
+Current candidate v0.0.42-p0 (P0-T51), IMPLEMENTED; integration validation NOT_RUN. Verified main v0.0.41-p0 32cd5828f0d97b8bd6ef8a712f2b2f382757fdae. G1/G2/audio/license blocked. Earlier entries below are historical.
 
 ## Verified revisions
 - Baseline 31f64a5976736fef7e763625b155811f71535877 run 45816915064: core 35/35 each, media 5/5, capture 4 PASS/1 SKIP, storage/entry 1/1 each, release skipped. T25 code 95d197430ade7544ab429bc61c471e59ace96262 and PR66 run 45816213574 preserved.
@@ -318,3 +318,8 @@ T49 exact-main e31a6e4a8c34d87d3fd29ef37e96f71f7a6de8bb, Windows46147775710 actu
 ## T50 implementation execution evidence
 
 Actual T50 implementation Windows46205058961 (merge4f66e90): core61/61 Debug14.94s Release12.29s, history#61 .02/.01s, #23/#60 PASS; media6/6 53.69s; storage/entry1/1 each; capture141165728062 22 PASS/1 existing audio SKIP MMRESULT=2,1025.28s. Normal/reuse/replacement HD600/1200/600 max400*100ns; cancel/simulated loss120/119/119/0/1 high1 drop0 invalid0; write120/119/118/1/1; finalize120/120/120/0/0; isolation5/15/180 refinement4/24/96 once5/30/120 item4/24/96, expected counters; reuse1 1 1 1 3 3 3 3 replacement refused1 ready2 counts1 2 2 2 3 3 3 3 1; closure destroyed120 Closed1 cancelled120/119/119/0/1 high1 drop0 invalid0 subsequent decoded600+600, display restored1024x768. PR66 run46205054299 actual upstream3/3 SSC2/2 startup/lifecycle PASS loads0/0/1. History executable exit PASS both; individual six groups not separately printed in inspected summary. No real archive adapter, native activation, actual gameplay/audio, leak or physical recovery proof. Final-doc validation and promotion pending.
+
+
+## P0-T51 — snapshot-bound annotation candidate
+
+T50 exact-main 32cd5828f0d97b8bd6ef8a712f2b2f382757fdae accepted: Windows46209233280 actual core61/61 Debug15.13s Release12.78s, media6/6 53.69s, storage/entry1/1 each, capture22 PASS/1 known audio SKIP MMRESULT2 1026.04s and previous lifecycle/isolation/reuse/replacement/closure counters PASS, release skipped. PR66 run46209233248 actual upstream3/3 SSC2/2 lifecycle PASS loads0/0/1. T51 exact B-RUN-02 delivery971c152b7dc76b140652abf91dc14df5365635ba imports three unchanged blobs; recursive history/record validation/repository hashes match main. B reported seven fake-repository scenario groups PASS strict Linux both, ten optimized repeats and sanitizer; A independent execution NOT_RUN. Expected Windows62 core each; prior gates unchanged. No actual SQLite controller binding, native UI, cross-process CAS, evidence edits, local admission or release. G1/G2/audio/license/community/demo remain blocked.

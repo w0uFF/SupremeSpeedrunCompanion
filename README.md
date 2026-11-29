@@ -4,7 +4,7 @@
 
 Supreme Speedrun Companion (SSC) is a free-to-use, optional Windows mod in development for Supreme Snowboarding (Boarder Zone). It is designed to make practicing, recording, reviewing and submitting speedruns easier, without changing the original game's racing mechanics. It is not a replacement for Online Time Attack or a mandatory anti-cheat.
 
-> **Project status — 29 November 2026:** validated main v0.0.40-p0 has passed isolated Windows and launcher fixture checks. The v0.0.41-p0 history candidate has passed isolated implementation checks; final documentation validation and promotion remain pending. **Not yet playable or installable.** Continue using your normal game and recording tools.
+> **Project status — 29 November 2026:** main v0.0.41-p0 has passed its isolated Windows and launcher validation, including run history and recovery. The v0.0.42-p0 candidate adds run naming and favorites; its integration tests are pending. **Not yet playable or installable.** Continue using your normal game and recording tools.
 
 ## Where are we now?
 
@@ -16,7 +16,7 @@ The technical foundations are becoming reliable. The next major challenge is con
 | Automatic and manual recording | Recorder logic and isolated Windows video capture tested; incomplete recordings preserved in separate tests | Connect actual game window, start/finish events, codec and audio; verify long sessions |
 | Original game time (IGT) and independent real time (RTA) | Original timing and result text traced through render submission; independent timing primitives tested offline | Confirm exact displayed time, player identity, restart/reset and result-frame capture in game |
 | Input and race information overlay | Offline composition and typed track/difficulty presentation tested | Feed verified live input and actual loaded track/difficulty to recordings |
-| Run history and personal records | Database and offline indexing tested; read-only history, filters, favorites and recovery views are in the next test candidate | Connect real completed attempts, video/replay playback and in-game library controls |
+| Run history and personal records | Database, offline history filters and recovery views tested; run naming and favorite edits are the next test candidate | Connect real completed attempts, video/replay playback and in-game library controls |
 | Local submission packages and moderator review | Experimental archive creation and checks tested; exchange and validator candidates awaiting integration | Bind real evidence to attempts, test import/export and representative moderator examples |
 | Compatibility and settings | Profile editor and isolated Community Launcher loader fixture tested; supplied Display Config and keyboard-patch fingerprints confirmed | Verify actual installed loader, reversible disabled/install/rollback behavior and game performance |
 
@@ -26,9 +26,13 @@ The validated v0.0.40-p0 baseline includes private recording output reservations
 
 We also verified repeated HD test-window recordings of 600, 1,200 and 600 frames, cancellation and simulated failures, and recovery after destroying a capture target. Synthetic audio encoding passes, but real game-audio capture is not yet verified. The test runner lacks a usable playback endpoint for one audio sample test.
 
-### Latest development milestone: finding and reviewing your attempts
+### Validated milestone: finding and reviewing your attempts
 
-The isolated history candidate has passed Windows Debug and Release tests. It reads recent indexed attempts, filters by category, status or favorite, and sorts comparable times without mixing timing methods. It distinguishes missing records from unreadable data and reports incomplete or conflicting recording and archive states. It cannot yet discover real gameplay attempts, repair files, prove a personal record or open a native menu. GPT B is separately developing durable recording metadata so interrupted recordings can eventually be recovered with their context, not just their video files.
+The integrated history foundation has passed Windows Debug and Release tests, including postmerge validation. It reads recent indexed attempts, filters by category, status or favorite, and sorts comparable times without mixing timing methods. It distinguishes missing records from unreadable data and reports incomplete or conflicting recording and archive states. It cannot yet discover real gameplay attempts, repair files, prove a personal record or open a native menu. GPT B is separately developing durable recording metadata so interrupted recordings can eventually be recovered with their context, not just their video files.
+
+### Next milestone: organizing the runs you want to keep
+
+The annotation candidate lets a future run-library screen rename an indexed attempt or explicitly mark it as a favorite. These edits are kept separate from race times and evidence. If the selected run has changed, or saving cannot be confirmed, the controller reports that problem instead of silently overwriting another edit or claiming success. The current tests use a simulated repository; a real storage connection and in-game controls still need to be tested.
 
 ## What you will be able to do
 
@@ -46,10 +50,10 @@ The project uses two ChatGPT-assisted development streams, with human oversight 
 
 | Workstream | Current work | Remaining milestones |
 |---|---|---|
-| GPT A — Game integration and validation | Integrate read-only history, maintain compatibility, trace original timing, player identity and result rendering | Actual loader and rollback, safe native menu/track/controller observations, live IGT/RTA and capture binding, gameplay performance, final integration and release checks |
-| GPT B — Recording and offline tools | Recorder, overlays, run library and archive features; terminal record format source-reviewed; durable journal development authorized | Validate terminal encoding in integration; implement and review durable storage, then separately address identity allocation and recovery; integrate history, annotations, exchange, validator, playback and comparison features with GPT A |
+| GPT A — Game integration and validation | Integrate run naming and favorites; maintain compatibility and trace original timing, player identity and result presentation | Actual loader and rollback, safe native menu/track/controller observations, live IGT/RTA and capture binding, gameplay performance, final integration and release checks |
+| GPT B — Recording and offline tools | Recorder, overlays, run library and archive features; terminal record format source-reviewed; durable journal development authorized | Validate terminal encoding in integration; implement and review durable storage, then separately address identity allocation and recovery; integrate annotations, exchange, validator, playback and comparison features with GPT A |
 
-The validated integration baseline is v0.0.40-p0; GPT B has authorization to synchronize safely. GPT B's additional feature candidates are not all in main yet. The integration queue and exact evidence are maintained in [project status](PROJECT_STATUS.md), [roadmap](docs/product/ROADMAP.md) and the [test matrix](docs/testing/TEST_MATRIX.md).
+The validated integration baseline is v0.0.41-p0; GPT B has authorization to synchronize safely. GPT B's additional feature candidates are not all in main yet. The integration queue and exact evidence are maintained in [project status](PROJECT_STATUS.md), [roadmap](docs/product/ROADMAP.md) and the [test matrix](docs/testing/TEST_MATRIX.md).
 
 ## What needs to happen before a public build?
 
@@ -82,7 +86,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure --no-tests=error
 ```
 
-Validated T49 has 60 core test targets per Windows configuration; T50 adds one history test (61 passed in both Windows configurations). T49 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
+Validated T50 has 61 core test targets passing in each Windows configuration. T51 adds one annotation test (62 expected; integration validation pending). T50 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
 
 - [Project status](PROJECT_STATUS.md), [changelog](CHANGELOG.md), [test matrix](docs/testing/TEST_MATRIX.md) — precise revisions and executed evidence.
 - [Architecture](docs/architecture/MODULES.md), [recording feasibility](docs/architecture/RECORDING_FEASIBILITY.md), [engine map](docs/engine/ENGINE_MAP.md) — technical design and research.
