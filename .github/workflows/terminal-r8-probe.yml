@@ -1,0 +1,56 @@
+name: R8 isolated terminal journal Windows probe
+on:
+  push:
+    branches: [a-terminal-r8-windows]
+permissions:
+  contents: read
+jobs:
+  private-ntfs:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict x86 build and private NTFS fixture
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = (Get-Location).Path
+          git rev-parse HEAD
+          git hash-object src/modules/recorder/adapters/filesystem_terminal_journal.hpp tests/test_terminal_journal.cpp src/modules/recorder/public/terminal_journal.hpp
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'MSVC unavailable' }
+          $scratch = Join-Path $env:LOCALAPPDATA ('SSC-terminal-r8-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $scratch | Out-Null
+          $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+          $acl = New-Object System.Security.AccessControl.DirectorySecurity
+          $acl.SetOwner($sid)
+          $acl.SetAccessRuleProtection($true,$false)
+          $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow')
+          $acl.AddAccessRule($rule)
+          Set-Acl -LiteralPath $scratch -AclObject $acl
+          $env:SSC_TERMINAL_TEST_ROOT = $scratch
+          Get-Acl -LiteralPath $scratch | Format-List Owner,Sddl
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture
+          Get-Volume -DriveLetter ([IO.Path]::GetPathRoot($scratch).Substring(0,1)) | Format-List DriveLetter,FileSystem,DriveType
+          $build = Join-Path $env:RUNNER_TEMP ('ssc-r8-build-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $build | Out-Null
+          Set-Location $build
+          $bat = Join-Path $build 'build.cmd'
+          @"
+          @echo on
+          call "$vs\VC\Auxiliary\Build\vcvarsall.bat" x86
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c++17 /EHsc /W4 /WX /Od /I"$repo" "$repo\tests\test_terminal_journal.cpp" "$repo\src\modules\session\model\session.cpp" /Fe:terminal-journal-debug.exe /link Advapi32.lib
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /DNDEBUG /I"$repo" "$repo\tests\test_terminal_journal.cpp" "$repo\src\modules\session\model\session.cpp" /Fe:terminal-journal-release.exe /link Advapi32.lib
+          if errorlevel 1 exit /b 1
+          "@ | Set-Content -LiteralPath $bat -Encoding ascii
+          & cmd.exe /d /c $bat
+          if ($LASTEXITCODE -ne 0) { throw "Strict build failed: $LASTEXITCODE" }
+          foreach ($mode in @('debug','release')) {
+            & ".\terminal-journal-$mode.exe"
+            $code = $LASTEXITCODE
+            Write-Host "$mode exit=$code"
+            if ($code -ne 0) { throw "Fixture failed; scratch preserved at $scratch" }
+          }
+          Remove-Item -LiteralPath $scratch -Recurse -Force
