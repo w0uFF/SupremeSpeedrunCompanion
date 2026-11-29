@@ -42,7 +42,10 @@ int main() {
         "events",std::string(64,'b'),Origin::imported,run_library::Status::finished,0,123},
         std::string(64,'c'),4096},{Kind::video,"video.mp4",std::string(64,'d'),1024}};
     Repo repo; repo.row=s.archive.projection;
-    Input input; input.value={{exchange::SlotState::finalized,s.archive},s.member};
+    Input input;
+    input.value.slot.state = exchange::SlotState::finalized;
+    input.value.slot.archive.emplace(s.archive);
+    input.value.member.emplace(s.member);
     Caps caps; caps.value=Capabilities{s,Gate::established,Gate::established,Gate::established,
         true,true,true,true,100000000};
     Controller planner(repo,&input,&caps);
