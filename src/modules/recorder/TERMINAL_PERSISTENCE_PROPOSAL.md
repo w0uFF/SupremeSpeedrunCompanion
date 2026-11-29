@@ -153,3 +153,69 @@ R4 consolidates the prior six experimental files into terminal_journal.hpp, file
 Build standalone on Linux: `g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -pthread -I. -O0 tests/test_terminal_journal.cpp -o /tmp/ssc-terminal-journal && /tmp/ssc-terminal-journal` from repository root. Release uses `-O2 -DNDEBUG`; sanitizer uses `-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie` with `ASAN_OPTIONS=detect_leaks=1:halt_on_error=1` and `UBSAN_OPTIONS=halt_on_error=1`. Actual GCC 14.2.0 Linux x86_64. Reproduction script and original execution logs supplied separately with source package. Rollback omit three additions and this documentation section; no data migration or runtime activation.
 
 Player-facing impact for A-owned README: a Linux-only offline prototype now preserves canonical terminal facts independently of media and identifies interrupted or conflicting writes without replacing existing evidence. No usable Windows recovery feature, automatic recording activation, eligibility change, or installable mod yet. Full TJ acceptance remains open.
+
+## B-INT-05 R6 — reviewed-scope successor candidate (partial)
+
+Authorization: A-0040 at `364e27388a9b6241fbb29d2055d85598c875114f`, exact B-0024 base `dbbbb17538f69d93fbfed048bfe10add081aba91`. R4 is accepted only as a partial static POSIX baseline; R6 is not accepted by A. R5 was an unpublished experimental input, not a validated revision. Full R4 local/remote path+blob content manifest (320 files) matched `08a89e1e50a0190eed6d78df99f0e21169ac2ceb`; exact B-0024 non-Markdown baseline manifest (212 files) matched `3c4d1ba01515ae9906544382b280262211db151b`. R5 differed from R4 in the adapter (`ef267a0d6fbc35fb325bec14f8944bcabe0c9922`), test (`997a84fd13b39e0c90aa3334b167328941f38660`), three T50 configuration/build files and a generated Python cache. R6 retains exact T51 build/configuration, discards the cache and does not import stale R5 documentation or other changes. The local build workspace has all exact non-Markdown dependencies; it is not a full materialization of B-0024 Markdown. Only this proposal, the private adapter and isolated test are changed; pure policy, typed Journal, projection/handoff and all shared/production paths remain unchanged.
+
+### Confirmed R4-GAP-01 correction
+
+A pre-existing two-name POSIX physical alias cannot establish its earlier file-flush acknowledgement merely from exact bytes. The adapter now opens the final name without following symlinks, verifies device/inode/link count/size through the opened regular private file, flushes that file, rereads both canonical names against the same identity and bytes, closes the checked handle, confirms the directory, and only then removes the redundant partial name. Confirm the directory again and require the partial absent and exact one-link final readback. Exceptions before removal retain both names; after a possible effect append reports uncertainty. No automatic cleanup or retry. No claim of hostile concurrent same-user/ABA resistance or power-loss durability.
+
+### Windows private staging and inspection; namespace gate remains closed
+
+R5's caller-only ACL assumption and acknowledgement of namespace durability from file flush/readback alone were not acceptable under A-0040. R6 uses a drive-letter absolute fixed local NTFS path, checks hardlink and persistent-ACL capabilities, requires the opened drive root to match the volume GUID root (refuses substituted subfolders), refuses nonregular/reparse components and alternate/device path syntax, checks root/file volume and file identity, and rechecks the root. The prototype accepts only the process user as owner and only ordinary allow ACEs for that same user; it rejects impersonation, null or complex DACLs, other allowed principals and unverifiable permissions. This is deliberately narrower than normal Windows ACL configurations (including SYSTEM or Administrators ACEs). The trusted owner must provision a dedicated private root and remain serialized and quiescent. New files receive an explicit protected owner-only DACL before writing. ACLs are read by handle with READ_CONTROL; file data handles are exclusive; creation uses CREATE_NEW, bounded exact canonical readback and FlushFileBuffers with checked close. CreateHardLinkW publishes without replacement, and both names must refer to the same volume/file index, exact canonical bytes and two links. Separate copies, additional links and foreign evidence are never deleted.
+
+The documented file flush and successful hardlink do not establish the separate parent-directory namespace confirmation required by the journal policy. Volume-wide FlushFileBuffers requires administrative privileges and is not introduced in this optional companion. No supported non-elevated namespace confirmation has yet been established. Therefore Windows publication stops with an exception after verified visible alias staging, recovered alias confirmation flushes the verified file and rechecks both names but refuses removal, and a final-only record is flushed/read back but remains unconfirmed. The typed append policy reports uncertain, never retained/unchanged on Windows; no DeleteFileW, replace, truncate, elevation, volume-wide flush or silent fallback is used by this adapter. Intermediate direct create/flush methods only stage data, not durable publication. This is intentionally a partial Windows candidate; a successful Windows cleanup/acknowledgement path is BLOCKED pending a supported namespace contract and independent review, not a player-visible recording feature.
+
+API references for review (not runtime evidence): https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createhardlinkw ; https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-getsecurityinfo ; https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers ; https://learn.microsoft.com/en-us/windows/win32/fileio/file-security-and-access-rights ; https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumenameforvolumemountpointw .
+
+### A-0040 acceptance matrix (actual versus pending)
+
+| Gate | R6 evidence and limitations |
+|---|---|
+| TJ-01 | Linux actual scratch PASS for exclusive create, no-replace, exact retry/conflict and two distinct explicit canonical allocations with the same numeric capture ID and different run/session tokens; wrong association refused, synthetic media/index sentinels unchanged. No allocator or global uniqueness claim. Windows scratch NOT_RUN; durable success intentionally unavailable. |
+| TJ-02 | Linux PASS in strict Debug/Release and sanitizer for six injected pre-existing-alias syscall phases (file flush, opened-file identity, readback, before/after namespace confirmation, close acknowledgement) and ten append phases (before/partial write, file flush, close acknowledgement, namespace, publication before/after, cleanup before/after, final readback). GNU linker wrappers are isolated test-only injections at real libc call boundaries; successful calls use actual scratch filesystem, failures are deterministic synthetic errors, not natural disk failures. Torn exact bytes retained and retry refused; complete matching retry recovers. Portable fake-store failures also PASS. Windows actual native failures NOT_RUN. |
+| TJ-03 | Linux actual five child-process exit checkpoints and fresh inspector PASS; not power loss. Windows conditional child fixtures implemented for torn/pending/flushed/visible alias/cleanup refusal, NOT_RUN. Last phase deliberately tests refusal, not successful Windows cleanup. |
+| TJ-04 | Linux actual collisions, separate equal files, extra hardlinks, wrong token, bounded malformed/oversize, symlink/FIFO, root mode and component refusal, plus injected identity/flush/no-replace error PASS. Windows owner/DACL, sharing denial, read-only file, nonregular/reparse fixtures implemented, NOT_RUN; unsupported-volume execution, real Windows ACL/share/flush and reparse privilege-dependent cases outstanding. |
+| TJ-05 | Two test-only fake composition scenario groups PASS using real handoff/recovery and accepted projection, fake media and journal ports: absent/not-quiescent gates, finalized media without terminal record, explicit retention, changed size/status/missing/foreign media, cancelled but finalized media stays incomplete. No media mutation or admission call. Production owner binding and actual end-to-end integration NOT_RUN/out of scope. |
+| TJ-06 | GCC 14.2.0 Linux x86_64 overlayfs: journal 21 groups each strict Debug/Release and ASan+UBSan+leak (19 without optional linker fault hooks, Debug/Release); projection4/handoff6/orchestrator6/persistent output5 each all three configurations. Eight Python suites synthetic journal6/recovery4/evidence archive7/manifest6/size preflight10/guarded archive11/profiles7/exchange3, all PASS (54 tests). Shared profile codec strict failure remains known A-owned; not suppressed or rerun for this feature. Windows x86 MSVC /W4 /WX and native supported-volume execution NOT_RUN. Independent A review and execution pending. Final Windows-only volume-root identity check leaves the Linux preprocessed translation unit byte-identical. |
+
+### Reproduction and remaining platform gate
+
+From the exact B-0024 repository root with these three source/proposal replacements, Linux strict command:
+
+```
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -pthread -I. -O0 -DSSC_TERMINAL_TEST_POSIX_SYSCALLS tests/test_terminal_journal.cpp src/modules/session/model/session.cpp -Wl,--wrap=fsync,--wrap=fstat,--wrap=read,--wrap=write,--wrap=close,--wrap=linkat,--wrap=unlinkat -o /tmp/ssc-terminal-r6
+/tmp/ssc-terminal-r6
+```
+
+Release uses `-O2 -DNDEBUG`; sanitizer uses `-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie`, `ASAN_OPTIONS=detect_leaks=1:halt_on_error=1`, `UBSAN_OPTIONS=halt_on_error=1`. Omit the fault macro and linker wrappers for the normal portable binary. Reproduction driver and actual command/exit logs are supplied separately with the source/evidence package. Initial omitted session linkage failed; corrected commands include existing session.cpp. One aggregate command timed out; completed logs were retained and only unfinished combinations resumed. No compiler warning suppression. Windows compiler/SDK and Wine absent in the Linux environment; package-index access failed DNS resolution. This does not constitute Windows compilation evidence.
+
+Request A-owned authorization for isolated Windows x86 MSVC validation and the namespace contract; do not self-dispatch or change CI. From a Windows x86 Developer Command Prompt, build in a disposable output directory (not game directory):
+
+```
+cl /nologo /std:c++17 /EHsc /W4 /WX /Od /I. tests\test_terminal_journal.cpp src\modules\session\model\session.cpp /Fe:terminal-journal-debug.exe /link Advapi32.lib
+cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /DNDEBUG /I. tests\test_terminal_journal.cpp src\modules\session\model\session.cpp /Fe:terminal-journal-release.exe /link Advapi32.lib
+```
+
+Use non-elevated PowerShell and an explicitly new private local NTFS scratch root. The parent must not traverse reparse components. This fixture intentionally refuses broad default ACLs. Example (new GUID path only):
+
+```powershell
+$root = Join-Path $env:LOCALAPPDATA ('SSC-terminal-r6-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$acl = New-Object System.Security.AccessControl.DirectorySecurity
+$acl.SetOwner($sid)
+$acl.SetAccessRuleProtection($true,$false)
+$rule = [System.Security.AccessControl.FileSystemAccessRule]::new($sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow')
+$acl.AddAccessRule($rule)
+Set-Acl -LiteralPath $root -AclObject $acl -ErrorAction Stop
+$env:SSC_TERMINAL_TEST_ROOT = $root
+.\terminal-journal-debug.exe
+$LASTEXITCODE
+.\terminal-journal-release.exe
+$LASTEXITCODE
+```
+
+Expected candidate behavior: portable groups pass, visible alias remains two exact links with uncertain outcome, historical final-only stays uncertain, null DACL and other unsafe fixtures refused, fresh child inspector sees exact expected layout, reparse creation unavailable is explicit SKIP (not PASS). Capture exact output and exit codes, compiler version, OS, volume/filesystem, ACL fixture results. Preserve failed scratch evidence; successful fixture cleanup is test-harness-only. Do not run against game files or a player journal. Successful native fixture execution would still not close the unsupported namespace acknowledgement gate. No production/native activation, schema, allocator, shared source, local admission or competition eligibility change. Player-facing impact for A: recovered terminal facts are better protected on POSIX; Windows evidence staging remains experimental and cannot acknowledge durable completion. Rollback the three authorized paths to B-0024; no production migration. A independent source review required before integration.
