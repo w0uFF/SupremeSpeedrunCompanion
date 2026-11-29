@@ -1,6 +1,7 @@
 #include "src/modules/playback/public/playback_controller.hpp"
 #include <iostream>
 using namespace supreme::playback;
+namespace run_library = supreme::run_library;
 #define CHECK(x) do { if (!(x)) { std::cerr << __LINE__ << ": " << #x << '\n'; return 1; } } while(false)
 struct Repo final : Repository {
     std::optional<Record> row;
