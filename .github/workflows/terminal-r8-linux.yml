@@ -1,0 +1,34 @@
+name: R8 isolated Linux terminal regression
+on:
+  push:
+    branches: [a-terminal-r8-linux]
+permissions:
+  contents: read
+jobs:
+  terminal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [debug, release]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Strict build and test
+        shell: bash
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -euxo pipefail
+          git rev-parse HEAD
+          git hash-object src/modules/recorder/adapters/filesystem_terminal_journal.hpp tests/test_terminal_journal.cpp src/modules/recorder/public/terminal_journal.hpp src/modules/session/model/session.cpp
+          g++ --version
+          flags=(-std=c++17 -Wall -Wextra -Wpedantic -Werror -pthread -I.)
+          case "$MODE" in
+            debug) flags+=(-O0 -g);;
+            release) flags+=(-O2 -DNDEBUG);;
+            *) exit 1;;
+          esac
+          g++ "${flags[@]}" tests/test_terminal_journal.cpp src/modules/session/model/session.cpp -o "$RUNNER_TEMP/terminal-journal"
+          "$RUNNER_TEMP/terminal-journal" | tee "$RUNNER_TEMP/terminal-results.txt"
+          test "$(grep -c '^PASS ' "$RUNNER_TEMP/terminal-results.txt")" -eq 19
