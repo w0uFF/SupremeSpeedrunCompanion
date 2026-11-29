@@ -449,6 +449,56 @@ static void interruption(int step, const V& v) {
               "exact Windows alias retained");
     }
 }
+// Capability observation only: a successful directory flush is not proof of
+// hardlink namespace persistence. Never route this probe into the Store.
+static void directory_flush_probe(const V& v) {
+    Root r(v);
+    FilesystemStore store(r.path,v);
+    const std::string token(32,'d');
+    const auto bytes=record(token);
+    check(append(store,v,token,bytes)==Outcome::uncertain,"probe staging must remain uncertain");
+    const auto verify_alias=[&]{
+        check(classify(store.inspect(token))==State::alias &&
+              fs::equivalent(slot(r.path,token,true),slot(r.path,token,false)) &&
+              load(slot(r.path,token,true))==bytes && load(slot(r.path,token,false))==bytes,
+              "probe exact alias preserved");
+    };
+    verify_alias();
+    const DWORD flags=FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT|FILE_FLAG_WRITE_THROUGH;
+    const DWORD share=FILE_SHARE_READ|FILE_SHARE_WRITE;
+    Handle reference(::CreateFileW(r.path.c_str(),FILE_READ_ATTRIBUTES,share,nullptr,OPEN_EXISTING,flags,nullptr));
+    BY_HANDLE_FILE_INFORMATION before{};
+    check(::GetFileInformationByHandle(reference.h,&before)!=FALSE &&
+          (before.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)!=0 &&
+          (before.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)==0,"probe reference identity");
+    const auto same_root=[&](HANDLE h){
+        BY_HANDLE_FILE_INFORMATION info{};
+        return ::GetFileInformationByHandle(h,&info)!=FALSE &&
+               (info.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)!=0 &&
+               (info.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)==0 &&
+               info.dwVolumeSerialNumber==before.dwVolumeSerialNumber &&
+               info.nFileIndexHigh==before.nFileIndexHigh && info.nFileIndexLow==before.nFileIndexLow;
+    };
+    const auto raw_handle=::CreateFileW(r.path.c_str(),GENERIC_WRITE|FILE_READ_ATTRIBUTES,share,nullptr,OPEN_EXISTING,flags,nullptr);
+    if(raw_handle==INVALID_HANDLE_VALUE){
+        const auto error=::GetLastError();
+        std::cout<<"OBSERVE directory flush open unavailable Win32="<<error<<'\n';
+    }else{
+        Handle probe(raw_handle);
+        check(same_root(probe.h),"probe opened different root");
+        const BOOL flushed=::FlushFileBuffers(probe.h);
+        const DWORD error=flushed ? ERROR_SUCCESS : ::GetLastError();
+        check(same_root(probe.h),"probe root changed during flush");
+        probe.close();
+        std::cout<<"OBSERVE directory flush returned="<<(flushed?1:0)<<" Win32="<<error<<'\n';
+    }
+    check(same_root(reference.h),"probe reference changed");
+    reference.close();
+    verify_alias();
+    check(append(store,v,token,bytes)==Outcome::uncertain,"probe cannot authorize retention");
+    verify_alias();
+    std::cout<<"PASS directory capability probe preserved uncertain alias; durability NOT ESTABLISHED\n";
+}
 int run() {
     try {
         V v;
@@ -581,6 +631,7 @@ int run() {
             refuse([&]{FilesystemStore denied(directory,v);});
         }
         std::cout << "PASS Windows null DACL file and root refusal\n";
+        directory_flush_probe(v);
         for (int i = 0; i <= 4; ++i) interruption(i, v);
         std::cout << "PASS five Windows child-process exit checkpoints (cleanup refusal, not successful cleanup)\n";
         return 0;
