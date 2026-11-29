@@ -4,7 +4,7 @@
 
 Supreme Speedrun Companion (SSC) is a free-to-use, optional Windows mod in development for Supreme Snowboarding (Boarder Zone). It is designed to make practicing, recording, reviewing and submitting speedruns easier, without changing the original game's racing mechanics. It is not a replacement for Online Time Attack or a mandatory anti-cheat.
 
-> **Project status — 28 November 2026:** development prototype v0.0.40-p0 has passed its corrected isolated Windows tests (60/60 Debug and 60/60 Release). Final documentation validation and promotion are pending; verified main is v0.0.39-p0. **Not yet playable or installable.** Continue using your normal game and recording tools.
+> **Project status — 29 November 2026:** validated main v0.0.40-p0 has passed isolated Windows and launcher fixture checks. The v0.0.41-p0 history candidate awaits validation. **Not yet playable or installable.** Continue using your normal game and recording tools.
 
 ## Where are we now?
 
@@ -16,15 +16,19 @@ The technical foundations are becoming reliable. The next major challenge is con
 | Automatic and manual recording | Recorder logic and isolated Windows video capture tested; incomplete recordings preserved in separate tests | Connect actual game window, start/finish events, codec and audio; verify long sessions |
 | Original game time (IGT) and independent real time (RTA) | Original timing and result text traced through render submission; independent timing primitives tested offline | Confirm exact displayed time, player identity, restart/reset and result-frame capture in game |
 | Input and race information overlay | Offline composition and typed track/difficulty presentation tested | Feed verified live input and actual loaded track/difficulty to recordings |
-| Run history and personal records | Database and offline indexing foundations tested; history, notes and comparison candidates awaiting integration | Connect real completed attempts, video/replay playback and in-game library controls |
+| Run history and personal records | Database and offline indexing tested; read-only history, filters, favorites and recovery views are in the next test candidate | Connect real completed attempts, video/replay playback and in-game library controls |
 | Local submission packages and moderator review | Experimental archive creation and checks tested; exchange and validator candidates awaiting integration | Bind real evidence to attempts, test import/export and representative moderator examples |
 | Compatibility and settings | Profile editor and isolated Community Launcher loader fixture tested; supplied Display Config and keyboard-patch fingerprints confirmed | Verify actual installed loader, reversible disabled/install/rollback behavior and game performance |
 
-### Latest milestone: recordings that survive interruptions
+### Latest validated milestone: recordings that survive interruptions
 
-The v0.0.40-p0 candidate adds private recording output reservations, explicit completion markers and read-only recovery inspection. The goal is to avoid losing or overwriting an attempt when a recording fails or is cancelled. The isolated filesystem tests pass in both Windows build configurations. Actual gameplay recording is still not connected.
+The validated v0.0.40-p0 baseline includes private recording output reservations, explicit completion markers and read-only recovery inspection. The goal is to avoid losing or overwriting an attempt when a recording fails or is cancelled. The isolated filesystem tests pass in both Windows build configurations. Actual gameplay recording is still not connected.
 
 We also verified repeated HD test-window recordings of 600, 1,200 and 600 frames, cancellation and simulated failures, and recovery after destroying a capture target. Synthetic audio encoding passes, but real game-audio capture is not yet verified. The test runner lacks a usable playback endpoint for one audio sample test.
+
+### Next milestone: finding and reviewing your attempts
+
+The history candidate reads recent indexed attempts, filters by category, status or favorite, and sorts comparable times without mixing timing methods. It distinguishes missing records from unreadable data and reports incomplete or conflicting recording and archive states. It cannot yet discover real gameplay attempts, repair files, prove a personal record or open a native menu. GPT B is separately developing durable recording metadata so interrupted recordings can eventually be recovered with their context, not just their video files.
 
 ## What you will be able to do
 
@@ -42,10 +46,10 @@ The project uses two ChatGPT-assisted development streams, with human oversight 
 
 | Workstream | Current work | Remaining milestones |
 |---|---|---|
-| GPT A — Game integration and validation | Integrate and validate persistent output, maintain compatibility, trace original timing, player identity and result rendering | Actual loader and rollback, safe native menu/track/controller observations, live IGT/RTA and capture binding, gameplay performance, final integration and release checks |
-| GPT B — Recording and offline tools | Recorder, overlays, run library and archive features; bounded terminal record format now authorized | Finish and test terminal record encoding; separate review of durable storage, identity allocation and recovery; integrate history, annotations, exchange, validator, playback and comparison features with GPT A |
+| GPT A — Game integration and validation | Integrate read-only history, maintain compatibility, trace original timing, player identity and result rendering | Actual loader and rollback, safe native menu/track/controller observations, live IGT/RTA and capture binding, gameplay performance, final integration and release checks |
+| GPT B — Recording and offline tools | Recorder, overlays, run library and archive features; terminal record format source-reviewed; durable journal development authorized | Validate terminal encoding in integration; implement and review durable storage, then separately address identity allocation and recovery; integrate history, annotations, exchange, validator, playback and comparison features with GPT A |
 
-Both streams share verified v0.0.39-p0 as their baseline. GPT B's additional feature candidates are not all in main yet. The integration queue and exact evidence are maintained in [project status](PROJECT_STATUS.md), [roadmap](docs/product/ROADMAP.md) and the [test matrix](docs/testing/TEST_MATRIX.md).
+The validated integration baseline is v0.0.40-p0; GPT B has authorization to synchronize safely. GPT B's additional feature candidates are not all in main yet. The integration queue and exact evidence are maintained in [project status](PROJECT_STATUS.md), [roadmap](docs/product/ROADMAP.md) and the [test matrix](docs/testing/TEST_MATRIX.md).
 
 ## What needs to happen before a public build?
 
@@ -78,7 +82,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure --no-tests=error
 ```
 
-The corrected T49 candidate has 60 core test targets per Windows configuration, 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
+Validated T49 has 60 core test targets per Windows configuration; T50 adds one history test (61 expected, not yet executed). T49 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
 
 - [Project status](PROJECT_STATUS.md), [changelog](CHANGELOG.md), [test matrix](docs/testing/TEST_MATRIX.md) — precise revisions and executed evidence.
 - [Architecture](docs/architecture/MODULES.md), [recording feasibility](docs/architecture/RECORDING_FEASIBILITY.md), [engine map](docs/engine/ENGINE_MAP.md) — technical design and research.
