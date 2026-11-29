@@ -1,6 +1,6 @@
 # Project status
 
-Current candidate v0.0.42-p0 (P0-T51), VERIFIED_AUTOMATED isolated implementation; final documentation validation pending. Verified main v0.0.41-p0 32cd5828f0d97b8bd6ef8a712f2b2f382757fdae. G1/G2/audio/license blocked. Earlier entries below are historical.
+Current candidate v0.0.43-p0 (P0-T52), IMPLEMENTED; integration validation NOT_RUN. Verified main v0.0.42-p0 9b3a3dfa6f2727d86c89d1d68ddaf631378b41e6. G1/G2/audio/license blocked. Earlier entries below are historical.
 
 ## Verified revisions
 - Baseline 31f64a5976736fef7e763625b155811f71535877 run 45816915064: core 35/35 each, media 5/5, capture 4 PASS/1 SKIP, storage/entry 1/1 each, release skipped. T25 code 95d197430ade7544ab429bc61c471e59ace96262 and PR66 run 45816213574 preserved.
@@ -328,3 +328,8 @@ T50 exact-main 32cd5828f0d97b8bd6ef8a712f2b2f382757fdae accepted: Windows4620923
 ## T51 implementation execution evidence
 
 Actual T51 implementation Windows46212565242 synthetic merge6caf213: build141189316005 core62/62 Debug11.10s Release9.27s, #23/#60/#61/#62 PASS both, annotation .01/.01s; seven internal groups all required by reviewed executable control flow, stdout not separately printed. Media141189316037 6/6 52.70s synthetic AAC endpoint tolerance; storage141189315788 entry141189316031 1/1 each; capture141189315953 22 PASS/1 existing audio SKIP MMRESULT2,1066.61s. Normal/reuse/replacement HD600/1200/600 max400*100ns; cancel/simulated loss/closure120/119/119/0/1 high1 drop0 invalid0; write120/119/118/1/1; finalize120/120/120/0/0; isolation5/15/180 refinement4/24/96 once5/30/120 item4/24/96 expected counters; reuse1 1 1 1 3 3 3 3 replacement refused1 ready2 counts1 2 2 2 3 3 3 3 1; closure destroyed120 Closed1 subsequent decoded600+600 display restored1024x768. PR66 run46212561118 job141189303036 actual upstream3/3 SSC2/2 lifecycle PASS loads0/0/1. Release skipped. No actual SQLite annotation binding, native UI, gameplay/audio, physical recovery or leak proof. Final-doc validation and promotion pending.
+
+
+## P0-T52 — explicit nonlocal archive exchange candidate
+
+T51 exact-main Windows46216300295 actual core62/62 Debug15.80s Release13.30s, media6/6 53.86s, storage/entry1/1 each, capture22 PASS/1 known audio SKIP MMRESULT2 1062.16s all previous lifecycle/isolation/reuse/replacement/closure gates; PR66 run46216300379 actual lifecycle PASS loads0/0/1; release skipped. T52 imports exact B-EXP-01 three blobs from9a354513aac79c592307f92cb74755939ed53934; recursive record_validation.hpp715eb6f9c4cea2fec331ff30f177d5602402779c and repository.hpp f68d3b934630ca9506757b67b20de7c44a537f4e identical to main. B reported seven fake-port groups both strict Linux configs, ten optimized repetitions and sanitizers PASS; A independent execution NOT_RUN. Existing profile_codec.hpp GCC misleading-indentation issue confirmed in exact source, independent reproduction/correction deferred, no warning suppression. R4 partial POSIX journal candidate remains separately gated. No actual ZIP/SQLite exchange binding, path/content safety claim, native activation, local admission, auto upload or release. Expected core63 each. G1/G2/audio/license/community/demo gates unchanged.
