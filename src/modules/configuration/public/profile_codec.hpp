@@ -177,6 +177,9 @@ inline std::string encode(const Book& book,const PathPolicy& paths){
     for(const auto& p:book.profiles)profiles.object.emplace(widen(p.name),encode_settings(p.values));
     root.object.emplace(u"schema",Value::integer(book.version));root.object.emplace(u"active",Value::text(widen(book.active)));
     root.object.emplace(u"profiles",std::move(profiles));std::string out;emit(out,root);
-    if(out.size()>max_bytes)invalid();return out;
+    if (out.size() > max_bytes) {
+        invalid();
+    }
+    return out;
 }
 }
