@@ -300,6 +300,103 @@ static fs::path parent_path() {
     check(n != 0 && n < MAX_PATH, "Set SSC_TERMINAL_TEST_ROOT to an existing private NTFS scratch directory");
     return fs::path(std::wstring(buffer, n));
 }
+// R8: ordinary fixtures explicitly request the effective user as owner.
+class FixturePrivateSecurity final {
+    struct TokenHandle {
+        HANDLE value = nullptr;
+        ~TokenHandle() { if (value) (void)::CloseHandle(value); }
+        TokenHandle() = default;
+        TokenHandle(const TokenHandle&) = delete;
+        TokenHandle& operator=(const TokenHandle&) = delete;
+    };
+    static std::vector<unsigned char> information(HANDLE token, TOKEN_INFORMATION_CLASS kind,
+                                                  std::size_t minimum) {
+        DWORD size = 0;
+        const auto ok = ::GetTokenInformation(token, kind, nullptr, 0, &size);
+        check(!ok && ::GetLastError() == ERROR_INSUFFICIENT_BUFFER &&
+              size >= minimum && size <= 65536, "fixture token information size");
+        std::vector<unsigned char> bytes(size);
+        check(::GetTokenInformation(token, kind, bytes.data(), size, &size) != FALSE,
+              "fixture token information");
+        return bytes;
+    }
+    std::vector<unsigned char> user_data_;
+    SECURITY_DESCRIPTOR sd_{};
+    alignas(ACL) unsigned char acl_bytes_[sizeof(ACL)+sizeof(ACCESS_ALLOWED_ACE)+SECURITY_MAX_SID_SIZE]{};
+    SECURITY_ATTRIBUTES attributes_{};
+public:
+    FixturePrivateSecurity() {
+        TokenHandle thread;
+        if (::OpenThreadToken(::GetCurrentThread(), TOKEN_QUERY, TRUE, &thread.value))
+            throw std::runtime_error("fixture impersonation unsupported");
+        check(::GetLastError() == ERROR_NO_TOKEN, "fixture thread token unavailable");
+        TokenHandle token;
+        check(::OpenProcessToken(::GetCurrentProcess(), TOKEN_QUERY, &token.value) != FALSE,
+              "fixture process token");
+        user_data_ = information(token.value, TokenUser, sizeof(TOKEN_USER));
+        const auto owner_data = information(token.value, TokenOwner, sizeof(TOKEN_OWNER));
+        const auto owner = reinterpret_cast<const TOKEN_OWNER*>(owner_data.data())->Owner;
+        check(::IsValidSid(user()) && ::IsValidSid(owner), "fixture token SID");
+        std::cout << "OBSERVE R8 TokenOwnerEqualsTokenUser " << (::EqualSid(owner,user()) != FALSE) << '\n';
+        auto* acl = reinterpret_cast<PACL>(acl_bytes_);
+        check(::InitializeAcl(acl, static_cast<DWORD>(sizeof acl_bytes_), ACL_REVISION) != FALSE,
+              "fixture initialize ACL");
+        check(::AddAccessAllowedAce(acl, ACL_REVISION, FILE_ALL_ACCESS, user()) != FALSE,
+              "fixture owner ACE");
+        check(::InitializeSecurityDescriptor(&sd_, SECURITY_DESCRIPTOR_REVISION) != FALSE &&
+              ::SetSecurityDescriptorOwner(&sd_, user(), FALSE) != FALSE &&
+              ::SetSecurityDescriptorDacl(&sd_, TRUE, acl, FALSE) != FALSE &&
+              ::SetSecurityDescriptorControl(&sd_, SE_DACL_PROTECTED, SE_DACL_PROTECTED) != FALSE,
+              "fixture protected descriptor");
+        attributes_.nLength = static_cast<DWORD>(sizeof attributes_);
+        attributes_.lpSecurityDescriptor = &sd_;
+        attributes_.bInheritHandle = FALSE;
+    }
+    FixturePrivateSecurity(const FixturePrivateSecurity&) = delete;
+    FixturePrivateSecurity& operator=(const FixturePrivateSecurity&) = delete;
+    PSID user() const { return reinterpret_cast<const TOKEN_USER*>(user_data_.data())->User.Sid; }
+    SECURITY_ATTRIBUTES* attributes() { return &attributes_; }
+    void inspect(HANDLE handle, const char* kind) const {
+        PSID owner = nullptr;
+        PACL acl = nullptr;
+        PSECURITY_DESCRIPTOR sd = nullptr;
+        const auto error = ::GetSecurityInfo(handle, SE_FILE_OBJECT,
+            OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION, &owner, nullptr, &acl, nullptr, &sd);
+        struct Guard { PSECURITY_DESCRIPTOR p; ~Guard(){ if(p) (void)::LocalFree(p); } } guard{sd};
+        check(error == ERROR_SUCCESS, "fixture security query");
+        const bool owner_valid = owner && ::IsValidSid(owner);
+        const bool owner_matches = owner_valid && ::EqualSid(owner,user());
+        const bool acl_valid = acl && ::IsValidAcl(acl);
+        BOOL present = FALSE, defaulted = FALSE;
+        PACL actual = nullptr;
+        SECURITY_DESCRIPTOR_CONTROL control{};
+        DWORD revision = 0;
+        const bool valid = sd && ::IsValidSecurityDescriptor(sd);
+        const bool dacl_query = valid && ::GetSecurityDescriptorDacl(sd,&present,&actual,&defaulted);
+        const bool protected_dacl = valid && ::GetSecurityDescriptorControl(sd,&control,&revision) &&
+                                    (control & SE_DACL_PROTECTED) != 0;
+        const DWORD count = acl_valid ? acl->AceCount : 0;
+        std::cout << "OBSERVE R8 " << kind << " DescriptorValid=" << valid
+                  << " OwnerValid=" << owner_valid << " OwnerMatchesTokenUser=" << owner_matches
+                  << " DaclPresent=" << (present != FALSE) << " DaclValid=" << acl_valid
+                  << " DaclProtected=" << protected_dacl << " AceCount=" << count << '\n';
+        check(valid && owner_matches && acl_valid && dacl_query && present && actual == acl &&
+              protected_dacl && count == 1, "fixture explicit private security required");
+        void* raw = nullptr;
+        check(::GetAce(acl,0,&raw) != FALSE, "fixture ACE query");
+        const auto* header = static_cast<const ACE_HEADER*>(raw);
+        check(header && header->AceType == ACCESS_ALLOWED_ACE_TYPE &&
+              header->AceSize >= sizeof(ACCESS_ALLOWED_ACE), "fixture ACE type");
+        const auto* ace = static_cast<const ACCESS_ALLOWED_ACE*>(raw);
+        auto sid = const_cast<DWORD*>(&ace->SidStart);
+        const bool owner_ace = ::IsValidSid(sid) && ::EqualSid(sid,user());
+        const bool effective = !(header->AceFlags & INHERIT_ONLY_ACE);
+        const bool full = (ace->Mask & FILE_ALL_ACCESS) == FILE_ALL_ACCESS;
+        std::cout << "OBSERVE R8 " << kind << " OwnerAce=" << owner_ace
+                  << " EffectiveAce=" << effective << " FullAccess=" << full << '\n';
+        check(owner_ace && effective && full, "fixture owner-only ACE required");
+    }
+};
 struct Root {
     fs::path path;
     std::string name;
@@ -307,14 +404,26 @@ struct Root {
         const auto parent = parent_path();
         // Validate the explicit scratch parent before creating any child.
         FilesystemStore parent_store(parent, v);
+        FixturePrivateSecurity security;
         const auto prefix = std::string("ssc-terminal-r6-") + std::to_string(::GetCurrentProcessId()) +
                             "-" + std::to_string(::GetTickCount64()) + "-";
         for (unsigned i = 0; i < 64; ++i) {
             const auto candidate = prefix + std::to_string(i);
             const auto child = parent / candidate;
-            if (::CreateDirectoryW(child.c_str(), nullptr)) {
+            if (::CreateDirectoryW(child.c_str(), security.attributes())) {
                 path = child;
                 name = candidate;
+                try {
+                    const auto handle = ::CreateFileW(child.c_str(), READ_CONTROL,
+                        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+                    check(handle != INVALID_HANDLE_VALUE, "fixture directory security open");
+                    struct Guard { HANDLE h; ~Guard(){ if(h != INVALID_HANDLE_VALUE) (void)::CloseHandle(h); } } guard{handle};
+                    security.inspect(handle,"directory");
+                } catch (...) {
+                    std::wcerr << L"Preserved failed Windows fixture: " << path.native() << L'\n';
+                    throw;
+                }
                 return;
             }
             check(::GetLastError() == ERROR_ALREADY_EXISTS, "scratch directory creation");
@@ -346,7 +455,10 @@ struct Handle {
     void close() { const auto old = std::exchange(h, INVALID_HANDLE_VALUE); check(::CloseHandle(old) != FALSE, "fixture close"); }
 };
 static void raw(const fs::path& p, std::string_view bytes) {
-    Handle h(::CreateFileW(p.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr));
+    FixturePrivateSecurity security;
+    Handle h(::CreateFileW(p.c_str(), GENERIC_WRITE | READ_CONTROL, 0, security.attributes(),
+                           CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr));
+    security.inspect(h.h,"raw-file");
     while (!bytes.empty()) {
         const auto requested = static_cast<DWORD>(bytes.size());
         DWORD n = 0;
