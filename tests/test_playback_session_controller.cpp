@@ -31,7 +31,7 @@ struct Backend final:SessionBackend {
         ++opens;
         if(throw_open)throw std::runtime_error("open");
         if(omit || open_ack==LaunchAck::refused)return {open_ack,{}};
-        auto id=SessionIdentity{generation,std::string(32,reuse?'a':static_cast<char>('a'+opens-1)),p.selection};
+        auto id=SessionIdentity{generation,std::string(32,reuse?'a':static_cast<char>('a'+(opens-1)%16)),p.selection};
         if(mismatch)++id.selection.member.bytes;
         last=id;
         return {open_ack,SessionOffer{id,caps}};
@@ -162,6 +162,29 @@ bool uncertain_transport(){
     }
     return true;
 }
+bool historical_reuse(){
+    Fixture f;
+    CHECK(f.open()==SessionResult::acknowledged);
+    const auto first=*f.controller.identity();
+    CHECK(f.controller.close(first)==SessionResult::acknowledged);
+    CHECK(f.open()==SessionResult::acknowledged);
+    const auto second=*f.controller.identity();
+    CHECK(second.token!=first.token);
+    CHECK(f.controller.close(second)==SessionResult::acknowledged);
+    f.backend.reuse=true;
+    CHECK(f.open()==SessionResult::uncertain);
+    CHECK(f.controller.phase()==SessionPhase::unresolved && !f.controller.identity());
+    CHECK(f.controller.close(first)==SessionResult::stale && f.backend.closes==2);
+    CHECK(f.open()==SessionResult::illegal_transition && f.backend.opens==3);
+    return true;
+}
+bool attempt_limit(){
+    Fixture f;
+    f.backend.open_ack=LaunchAck::refused;
+    for(unsigned i=0;i<256;++i)CHECK(f.open()==SessionResult::refused);
+    CHECK(f.open()==SessionResult::unavailable && f.backend.opens==256);
+    return true;
+}
 bool close_outcomes(){
     Fixture f;CHECK(f.open()==SessionResult::acknowledged);
     const auto id=*f.controller.identity();
@@ -170,18 +193,20 @@ bool close_outcomes(){
     f.backend.close_ack=LaunchAck::uncertain;
     CHECK(f.controller.close(id)==SessionResult::uncertain && f.controller.phase()==SessionPhase::quarantined);
     CHECK(f.backend.closes==2);
+    f.backend.close_ack=LaunchAck::refused;
+    CHECK(f.controller.close(id)==SessionResult::refused && f.controller.phase()==SessionPhase::quarantined);
     f.backend.throw_close=true;
-    CHECK(f.controller.close(id)==SessionResult::uncertain && f.backend.closes==3);
+    CHECK(f.controller.close(id)==SessionResult::uncertain && f.backend.closes==4);
     f.backend.throw_close=false;f.backend.close_ack=LaunchAck::accepted;
     CHECK(f.controller.close(id)==SessionResult::acknowledged);
-    CHECK(f.controller.close(id)==SessionResult::already_closed && f.backend.closes==4);
+    CHECK(f.controller.close(id)==SessionResult::already_closed && f.backend.closes==5);
     f.backend.reuse=true;
     CHECK(f.open()==SessionResult::uncertain && f.controller.phase()==SessionPhase::unresolved);
     return true;
 }
 int main(){
-    for(auto t:{lifecycle,establish_failures,verification,uncertain_transport,close_outcomes})
+    for(auto t:{lifecycle,establish_failures,verification,uncertain_transport,close_outcomes,historical_reuse,attempt_limit})
         if(!t())return 1;
-    std::cout<<"B-PLAY-03: five synthetic session lifecycle scenario groups PASS\n";
+    std::cout<<"B-PLAY-03: seven synthetic session lifecycle scenario groups PASS\n";
     return 0;
 }
