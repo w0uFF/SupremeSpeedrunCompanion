@@ -4,7 +4,7 @@
 
 namespace supreme::playback::presentation {
 enum class Status { unknown, invalid, missing, stale, unavailable, unsupported, review,
-    no_session, closed, ready, paused, quarantined, unresolved };
+    verified_selection, no_session, closed, ready, paused, quarantined, unresolved };
 enum class Availability { unavailable, review, conditional };
 enum class Control { open, pause, resume, seek, rate, close };
 struct Evidence {
@@ -33,6 +33,7 @@ inline constexpr std::string_view display(Status s) noexcept {
     case Status::unavailable:return "Unavailable";
     case Status::unsupported:return "Unsupported";
     case Status::review:return "Review required";
+    case Status::verified_selection:return "Selection verified";
     case Status::no_session:return "No session";
     case Status::closed:return "Session closed";
     case Status::ready:return "Session established (command state)";
@@ -82,7 +83,7 @@ inline Status media_status(const Snapshot& s) noexcept {
     const auto& e=*s.selection_evidence;
     if(e.state==State::selected){
         if(!e.selection || !valid_selection(*e.selection))return Status::invalid;
-        return same(*e.selection,*s.selected)?Status::ready:Status::stale;
+        return same(*e.selection,*s.selected)?Status::verified_selection:Status::stale;
     }
     if(e.selection)return Status::invalid;
     return failure(e.state);
@@ -122,7 +123,7 @@ inline View project(const Snapshot& s) noexcept {
         same_session(*s.active,*s.target);
     if(target && (v.session==Status::ready || v.session==Status::paused || v.session==Status::quarantined))
         v.controls[5]=Availability::conditional;
-    if(v.media!=Status::ready)return v;
+    if(v.media!=Status::verified_selection)return v;
     if(v.session==Status::no_session || v.session==Status::closed){
         v.controls[0]=evaluate(s.controls[0],Action::open,*s.selected);
         return v;
