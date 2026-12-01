@@ -4,7 +4,7 @@
 
 Supreme Speedrun Companion (SSC) is a free-to-use, optional Windows mod in development for Supreme Snowboarding (Boarder Zone). It is designed to make practicing, recording, reviewing and submitting speedruns easier, without changing the original game's racing mechanics. It is not a replacement for Online Time Attack or a mandatory anti-cheat.
 
-> **Project status — 29 November 2026:** main v0.0.41-p0 has passed its isolated Windows and launcher validation, including run history and recovery. The v0.0.42-p0 candidate adds run naming and favorites; its isolated Windows implementation tests have passed; final documentation validation and promotion remain pending. **Not yet playable or installable.** Continue using your normal game and recording tools.
+> **Project status — 1 December 2026:** the T52 integration on main has passed isolated Windows and launcher regression tests. Separate development branches now contain tested playback planning, session controls, terminal recording recovery fixtures and a synthetic input observation contract. **Not yet playable or installable.** Continue using your normal game and recording tools.
 
 ## Where are we now?
 
@@ -15,8 +15,8 @@ The technical foundations are becoming reliable. The next major challenge is con
 | Speedrun menu and quick retries | Original menu and race transitions are being mapped | Add and test native controls without disrupting normal play |
 | Automatic and manual recording | Recorder logic and isolated Windows video capture tested; incomplete recordings preserved in separate tests | Connect actual game window, start/finish events, codec and audio; verify long sessions |
 | Original game time (IGT) and independent real time (RTA) | Original timing and result text traced through render submission; independent timing primitives tested offline | Confirm exact displayed time, player identity, restart/reset and result-frame capture in game |
-| Input and race information overlay | Offline composition and typed track/difficulty presentation tested | Feed verified live input and actual loaded track/difficulty to recordings |
-| Run history and personal records | Database, offline history filters and recovery views tested; run naming and favorite edits are the next test candidate | Connect real completed attempts, video/replay playback and in-game library controls |
+| Input and race information overlay | Offline composition, typed track/difficulty presentation and synthetic keyboard action validation tested | Feed verified live input and actual loaded track/difficulty to recordings |
+| Run history and personal records | Database, offline history filters and recovery views tested; video request and session controls tested separately with fake backends | Connect real completed attempts, video/replay playback and in-game library controls |
 | Local submission packages and moderator review | Experimental archive creation and checks tested; exchange and validator candidates awaiting integration | Bind real evidence to attempts, test import/export and representative moderator examples |
 | Compatibility and settings | Profile editor and isolated Community Launcher loader fixture tested; supplied Display Config and keyboard-patch fingerprints confirmed | Verify actual installed loader, reversible disabled/install/rollback behavior and game performance |
 
@@ -34,6 +34,14 @@ The integrated history foundation has passed Windows Debug and Release tests, in
 
 The annotation candidate lets a future run-library screen rename an indexed attempt or explicitly mark it as a favorite. These edits are kept separate from race times and evidence. If the selected run has changed, or saving cannot be confirmed, the controller reports that problem instead of silently overwriting another edit or claiming success. The controller has passed isolated Windows Debug and Release tests using a simulated repository; a real storage connection and in-game controls still need to be tested.
 
+### Latest separate development candidates
+
+The future video review interface now has tested internal logic for opening, pausing, resuming, seeking, changing playback speed and closing a video session. Tests use simulated backends; no actual video player is connected. GPT B is developing the read-only status and control presentation next.
+
+GPT A has implemented and tested a synthetic keyboard action observation contract that rejects ambiguous ownership, stale samples and malformed values. It cannot yet read the actual game or prove which human player owns the input. Mouse and joystick action mapping remains unresolved.
+
+Terminal recording recovery fixtures passed Windows x86 and Linux Debug/Release testing. Windows directory flush observations do not establish durable namespace persistence. These components remain separate from production recording.
+
 ## What you will be able to do
 
 - Open a Speedrun menu in the game, choose a track, difficulty, rider, board and weather, then reuse saved setups.
@@ -50,10 +58,10 @@ The project uses two ChatGPT-assisted development streams, with human oversight 
 
 | Workstream | Current work | Remaining milestones |
 |---|---|---|
-| GPT A — Game integration and validation | Integrate run naming and favorites; maintain compatibility and trace original timing, player identity and result presentation | Actual loader and rollback, safe native menu/track/controller observations, live IGT/RTA and capture binding, gameplay performance, final integration and release checks |
-| GPT B — Recording and offline tools | Recorder, overlays, run library and archive features; terminal record format source-reviewed; durable journal development authorized | Validate terminal encoding in integration; implement and review durable storage, then separately address identity allocation and recovery; integrate annotations, exchange, validator, playback and comparison features with GPT A |
+| GPT A — Game integration and validation | Validate integrated foundations; develop typed input observation and trace original timing, player identity and result presentation | Actual loader and rollback, safe native menu/track/controller observations, live IGT/RTA and capture binding, gameplay performance, final integration and release checks |
+| GPT B — Recording and offline tools | Recorder and terminal recovery fixtures; independently accepted synthetic playback planner, opening and session lifecycle; presentation model in development | Complete read-only playback presentation, establish real backend contracts, integrate terminal evidence safely, then develop comparison and moderator tools with GPT A |
 
-The validated integration baseline is v0.0.41-p0; GPT B has authorization to synchronize safely. GPT B's additional feature candidates are not all in main yet. The integration queue and exact evidence are maintained in [project status](PROJECT_STATUS.md), [roadmap](docs/product/ROADMAP.md) and the [test matrix](docs/testing/TEST_MATRIX.md).
+The T52 integrated main revision has passed postmerge automated tests (63 core tests per Windows configuration). Separate A/B candidates are not automatically integrated or available to players. GPT B's additional feature candidates are not all in main yet. The integration queue and exact evidence are maintained in [project status](PROJECT_STATUS.md), [roadmap](docs/product/ROADMAP.md) and the [test matrix](docs/testing/TEST_MATRIX.md).
 
 ## What needs to happen before a public build?
 
