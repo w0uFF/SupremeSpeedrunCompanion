@@ -59,3 +59,41 @@ T41: two path source branches in original DLL (descriptor fields vs global strin
 The versioned diagnostic accepts synthetic observations only. Known reference fingerprints and the PR66 fixture do not enable a native producer. The observer consumes copied event values and emits one record per event, without callbacks, file I/O, game reads, retained event history or upload. The fixture renderer logs the event, role, sequence, generation and raw clock sample. On a completed attempt it also logs the independent RTA interval (GO to finish) and separately supplied display IGT. IGT uses normalized display punctuation and preserves the supplied fractional digit count, including trailing zeroes; there is no accumulator-to-official-time conversion.
 
 A retry requires a fresh generation and a fresh GO; reset-to-track leaves the current GO boundary unchanged. AI events cannot advance a human attempt. Replay and menu observations discard pending race state. An outcome requires an eligible finish and a separate valid display observation in the same generation. Duplicate/stale events are dropped; sequence gaps, clock regressions/frequency changes and missing or invalid observations fail closed. Run `ctest --output-on-failure -R P0_race_observation_fixture` in the configured build directory. This is diagnostic only; G1/G2 and all native admission remain unchanged.
+
+## T54 replayable synthetic fixtures
+
+Run `supreme_diagnostic --race-fixture < trace.txt` (cmd.exe or a POSIX shell), or pipe
+`Get-Content trace.txt | .\supreme_diagnostic.exe --race-fixture` (PowerShell).
+The default invocation remains unchanged. The command accepts only an opted-in
+synthetic trace on stdin and never opens files or inspects running processes.
+
+Begin with `SSC_RACE_FIXTURE 1`. Each subsequent line is
+`sequence generation kind role ticks frequency_hz`; append
+`minutes seconds fractional_digits fraction` for `result_display` only. Fields use
+single ASCII spaces and unsigned decimal integers; `fraction` contains the digits'
+numeric value, so `0 42 3 70` represents `0:42.070`. The current input limit is
+256 event rows with at most 160 bytes per line before its line ending. Example:
+
+```text
+SSC_RACE_FIXTURE 1
+1 1 prepared selected_human_time_attack 1000 1000
+2 1 go selected_human_time_attack 2000 1000
+3 1 finish selected_human_time_attack 44100 1000
+4 1 result_display selected_human_time_attack 44500 1000 0 42 3 70
+```
+
+Malformed traces, unknown schema and invalid observer transitions return exit 2 with
+a row-numbered error where applicable and no stdout. Stale and ignored non-player
+events are ledger records, not outcomes. This format is neither a native adapter nor
+an evidence export. Windows x86 CI runs the opt-in CLI case under the existing
+CTest Debug/Release matrix as `P0_race_trace_cli`, without a game or launcher.
+
+G1 next step: use the existing no-install Windows baseline checklist for a disposable
+copy. The previously supplied hashes identify Display Config 1.8.0 and Keyboard
+Persistence 0.1, not the actually loaded PR66-compatible launcher/proxy. Record the
+actual launcher distribution/version and proxy SHA-256, with release/source
+provenance if known; optionally confirm the loaded module via ordinary Windows
+listing, without elevation. Compare with reviewed loader provenance before even
+considering separately approved installed-disabled testing and rollback. Reuse
+the prior successful bindings check when that setup is unchanged. Do not copy
+SSC into the game or replace its proxy for this prerequisite.
