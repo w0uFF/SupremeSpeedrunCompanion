@@ -4,7 +4,7 @@
 
 Supreme Speedrun Companion (SSC) is a free-to-use, optional Windows mod in development for Supreme Snowboarding (Boarder Zone). It is designed to make practicing, recording, reviewing and submitting speedruns easier, without changing the original game's racing mechanics. It is not a replacement for Online Time Attack or a mandatory anti-cheat.
 
-> **Project status — 29 November 2026:** main v0.0.42-p0 passed isolated Windows and launcher checks, including naming and favorites. The v0.0.43-p0 candidate adds the offline archive exchange controller and has passed its corrected isolated Windows and launcher checks; final documentation validation and promotion are pending. **Not yet playable or installable.** Continue using your normal game and recording tools.
+> **Project status — 12 December 2026:** development continues. Main is **v0.0.43-p0**. Run naming, favorites and offline archive exchange have passed isolated Windows checks. **There is no installable build yet.** The next milestone is a full Time Attack recording in the real game, with the correct track, difficulty, displayed finish time and game audio.
 
 ## Where are we now?
 
@@ -28,7 +28,7 @@ We also verified repeated HD test-window recordings of 600, 1,200 and 600 frames
 
 ### Validated milestone: finding and reviewing your attempts
 
-The integrated history foundation has passed Windows Debug and Release tests, including postmerge validation. It reads recent indexed attempts, filters by category, status or favorite, and sorts comparable times without mixing timing methods. It distinguishes missing records from unreadable data and reports incomplete or conflicting recording and archive states. It cannot yet discover real gameplay attempts, repair files, prove a personal record or open a native menu. GPT B is separately developing durable recording metadata so interrupted recordings can eventually be recovered with their context, not just their video files.
+The integrated history foundation has passed Windows Debug and Release tests, including postmerge validation. It reads recent indexed attempts, filters by category, status or favorite, and sorts comparable times without mixing timing methods. It distinguishes missing records from unreadable data and reports incomplete or conflicting recording and archive states. It cannot yet discover real gameplay attempts, repair files, prove a personal record or open a native menu. Work on durable recording metadata is intended to preserve the context of interrupted attempts, not just the video files.
 
 ### Validated milestone: organizing the runs you want to keep
 
@@ -38,7 +38,7 @@ The validated offline annotation controller lets a future run-library screen ren
 
 The isolated Windows-tested exchange controller prepares explicit import and exact-byte export of supported nonlocal archives. It checks the selected run and archive identity again before requesting a copy, refuses conflicting destinations, and reports uncertain results rather than silently retrying. Its tests use simulated storage; actual safe file selection, verified ZIP/index binding and in-game controls are still outstanding. It does not upload submissions or establish competition eligibility.
 
-GPT B has also published a partial Linux terminal-metadata journal candidate. This is preparatory work for recovering recording context after interruptions; it is not yet a usable Windows recovery feature. Windows successor development is authorized but not yet validated. An existing developer compiler issue in the profile codec has been corrected and independently tested on Linux without changing saved settings or their format.
+A partial recording-metadata journal was tested on Linux. It is not yet a usable Windows recovery feature.
 
 ## What you will be able to do
 
@@ -46,20 +46,13 @@ GPT B has also published a partial Linux terminal-metadata journal candidate. Th
 - Race, retry quickly and record automatically, or manually record a complete session including menu selections.
 - See the original game time, independent elapsed time and optional input overlay; review attempts and personal records.
 - Rewatch videos, compare runs and import/export supported evidence or native replays when safely available.
-- Prepare a local submission package and choose when to share it. No automatic upload, no credentials in evidence.
+- Export evidence locally and submit it yourself on Speedrun.com under the existing rules. The first release will not send anything to Speedrun.com or handle your credentials. Direct submission is deferred to a later update.
 
 All Tracks and Championship progression, splits, retention settings, configurable recording quality and a standalone moderator validator are planned. The normal game and traditional recording methods remain supported.
 
-## Who is working on what?
+## Current priority
 
-The project uses two ChatGPT-assisted development streams, with human oversight and documented source review. Their work is integrated incrementally rather than merging untested changes.
-
-| Workstream | Current work | Remaining milestones |
-|---|---|---|
-| GPT A — Game integration and validation | Integrate explicit archive exchange; maintain compatibility and trace original timing, player identity and result presentation | Actual loader and rollback, safe native menu/track/controller observations, live IGT/RTA and capture binding, gameplay performance, final integration and release checks |
-| GPT B — Recording and offline tools | Recorder, overlays, run library and archive features; terminal record format source-reviewed; durable journal development authorized | Validate terminal encoding in integration; implement and review durable storage, then separately address identity allocation and recovery; integrate annotations, exchange, validator, playback and comparison features with GPT A |
-
-The validated integration baseline is v0.0.42-p0; GPT B has synchronized to this baseline. GPT B's additional feature candidates are not all in main yet. The integration queue and exact evidence are maintained in [project status](PROJECT_STATUS.md), [roadmap](docs/product/ROADMAP.md) and the [test matrix](docs/testing/TEST_MATRIX.md).
+Validate one full Time Attack recording in the actual game before adding more offline tools. The first release is scoped to recording and local evidence export for **manual submission**. The [project status](PROJECT_STATUS.md), [roadmap](docs/product/ROADMAP.md) and [test matrix](docs/testing/TEST_MATRIX.md) track technical milestones and evidence.
 
 ## What needs to happen before a public build?
 
@@ -92,7 +85,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure --no-tests=error
 ```
 
-Validated T51 has 62 core test targets passing in each Windows configuration. The original T52 candidate passed 63 core tests in each Windows configuration; its portability correction passed strict Linux codec and cross-language conformance tests. The corrected candidate also passed the complete isolated Windows suite, including 22 capture cases with the existing audio skip; final documentation validation is pending. T51 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
+Validated T51 has 62 core test targets passing in each Windows configuration. The original T52 candidate passed 63 core tests in each Windows configuration; its portability correction passed strict Linux codec and cross-language conformance tests. The corrected v0.0.43-p0 implementation passed isolated Windows checks, including 22 capture cases with the existing audio skip. The [CI run on main](https://github.com/w0uFF/SupremeSpeedrunCompanion/actions/runs/46223035227) passed the build and probe jobs; no development release was produced. T51 also has 6 media tests, 1 storage and 1 entry test, 22 passing capture tests and 1 known audio sample skip, plus the isolated PR66 fixture. Portable Linux excludes Windows-only targets. Run development tools outside the game directory; the offline supreme_diagnostic intentionally reports unavailable engine data.
 
 - [Project status](PROJECT_STATUS.md), [changelog](CHANGELOG.md), [test matrix](docs/testing/TEST_MATRIX.md) — precise revisions and executed evidence.
 - [Architecture](docs/architecture/MODULES.md), [recording feasibility](docs/architecture/RECORDING_FEASIBILITY.md), [engine map](docs/engine/ENGINE_MAP.md) — technical design and research.
