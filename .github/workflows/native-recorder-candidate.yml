@@ -1,0 +1,36 @@
+name: Native manual recorder candidate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/modules/recorder/**"
+      - "src/engine_bridge/community_loader/recorder*"
+      - "tools/native_speedrun_menu.py"
+      - "tests/test_native_speedrun_menu.py"
+      - "tests/test_live_audio_blocks.cpp"
+      - "CMakeLists.txt"
+      - ".github/workflows/native-recorder-candidate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-candidate:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build native Win32 recorder with strict warnings
+        shell: pwsh
+        run: |
+          cmake -S . -B native-build -A Win32 -DSSC_NATIVE_RECORDER=ON
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build native-build --config Release --target SSCRecorderNative p0_live_audio_blocks
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir native-build -C Release -R '^P0_(native_speedrun_menu|live_audio_blocks)$' --output-on-failure --no-tests=error
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-FileHash native-build/Release/SSCRecorderNative.dll -Algorithm SHA256

@@ -6,6 +6,8 @@ Supreme Speedrun Companion (SSC) is a free-to-use, optional Windows mod in devel
 
 > **Project status — 12 December 2026:** development continues. Main is **v0.0.43-p0**. Run naming, favorites and offline archive exchange have passed isolated Windows checks. **There is no installable build yet.** The next milestone is a full Time Attack recording in the real game, with the correct track, difficulty, displayed finish time and game audio.
 
+**Native capture development (22 December):** experimental in-process manual recording and native Speedrun menu asset generation are now in development on a separate branch. No external recorder is required by the intended candidate. It is not installable until Windows build and loader compatibility are verified.
+
 ## Where are we now?
 
 The technical foundations are becoming reliable. The next major challenge is connecting them safely to the actual game. A feature passing an isolated test is not the same as a feature you can use while racing.
