@@ -70,8 +70,12 @@ class ManualExportWindow:
         options = dict(video=video, output=output, replay=self.replay.get().strip() or None,
                        region=self.region.get() or None, difficulty=self.difficulty.get() or None,
                        displayed_time=self.time.get().strip() or None)
+        options.update(self.extra_export_options())
         Thread(target=self.run_export, args=(options,), daemon=True).start()
         self.root.after(70, self.check_results)
+
+    def extra_export_options(self):
+        return {}
 
     def run_export(self, options):
         try:
