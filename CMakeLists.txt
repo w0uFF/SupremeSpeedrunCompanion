@@ -277,6 +277,7 @@ endif()
 add_test(NAME P0_live_audio_blocks COMMAND p0_live_audio_blocks)
 if(Python3_Interpreter_FOUND)
  add_test(NAME P0_native_speedrun_menu COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_speedrun_menu.py -v)
+ add_test(NAME P0_native_preview_stage COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_preview_stage.py -v)
 endif()
 
 add_executable(p0_configuration_port_tests tests/test_configuration_port.cpp)

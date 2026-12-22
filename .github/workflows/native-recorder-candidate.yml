@@ -19,7 +19,7 @@ permissions:
 jobs:
   native-candidate:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -31,6 +31,26 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build native-build --config Release --target SSCRecorderNative p0_live_audio_blocks
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ctest --test-dir native-build -C Release -R '^P0_(native_speedrun_menu|live_audio_blocks)$' --output-on-failure --no-tests=error
+          ctest --test-dir native-build -C Release -R '^P0_(native_speedrun_menu|live_audio_blocks|native_preview_stage)$' --output-on-failure --no-tests=error
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-FileHash native-build/Release/SSCRecorderNative.dll -Algorithm SHA256
+      - name: Validate opt-in manifest with pinned community loader source
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'ssc-pr66-native.zip'
+          curl.exe --fail --location --max-time 45 --max-filesize 2000000 --output $archive 'https://codeberg.org/SupremeSnowboardingCommunity/Launcher/archive/b7d9233f8636e222bbd0a5a739e1e04d2fbc8a12.zip'
+          if ($LASTEXITCODE -ne 0) { throw 'Reviewed loader source unavailable; no compatibility assertion.' }
+          $staging = Join-Path $env:RUNNER_TEMP 'ssc-pr66-native-source'
+          python tools/pr66_fixture.py $archive $staging
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $source = Join-Path $staging 'launcher'
+          Copy-Item tests/pr66_native_recorder.rs "$source/supreme_hook_config/tests/ssc_native_recorder.rs"
+          Copy-Item integrations/launcher/ssc_native_recorder/mod.json "$source/supreme_hook_config/tests/ssc_native_recorder.json"
+          $env:SSC_TEST_DLL = (Resolve-Path native-build/Release/SSCRecorderNative.dll).Path
+          Push-Location $source
+          try {
+            rustup target add i686-pc-windows-msvc
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            cargo test --locked -p supreme_hook_config --target i686-pc-windows-msvc --test ssc_native_recorder -- --nocapture
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
