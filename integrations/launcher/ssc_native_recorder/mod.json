@@ -1,0 +1,24 @@
+{
+  "name": "Supreme Speedrun Companion - Native Recorder Preview",
+  "version": "0.0.43-native-preview.1",
+  "description": "Development candidate, disabled by default. F9 starts/stops a manual recording of Supreme's own window and game audio. No external recorder, race automation or eligibility claim.",
+  "dlls": [
+    {
+      "path": "SSCRecorderNative.dll",
+      "initialize": "SSCInitialize",
+      "enable_if": "recorder_enabled"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "recorder_enabled",
+      "name": "Enable native recording (F9)",
+      "help_text": "Only after loader compatibility and installed-disabled/rollback checks. Game restart required.",
+      "type": "boolean"
+    }
+  ],
+  "configuration": {
+    "recorder_enabled": false
+  },
+  "rules": []
+}
