@@ -36,12 +36,14 @@ def reject_links(path):
         raise ValueError('Choose a file or folder that is not redirected through a link.')
 
 
-def copy_selected(source, target, maximum):
+def copy_selected(source, target, maximum, expected_signature=None):
     reject_links(source)
     before = source.stat()
     if not stat.S_ISREG(before.st_mode) or not 1 <= before.st_size <= maximum:
         raise ValueError('Selected file is empty, oversized, or not a regular file.')
     expected = signature(before)
+    if expected_signature is not None and expected != expected_signature:
+        raise ValueError('Selected recording changed after review. Refresh and review it again.')
     transferred = 0
     with source.open('rb') as original, target.open('xb') as copy:
         if signature(os.fstat(original.fileno())) != expected:
@@ -62,7 +64,7 @@ def signature(info):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
 
 
-def export_recording(video, output, *, replay=None, region=None, difficulty=None, displayed_time=None):
+def export_recording(video, output, *, replay=None, region=None, difficulty=None, displayed_time=None, expected_video_signature=None):
     """Use a private working directory; expose only a complete, verified ZIP."""
     video, output = Path(video).absolute(), Path(output).absolute()
     if video.suffix.lower() not in VIDEO_TYPES:
@@ -93,7 +95,7 @@ def export_recording(video, output, *, replay=None, region=None, difficulty=None
         stage = work / 'files'
         stage.mkdir()
         video_name = 'recording' + video.suffix.lower()
-        remaining = MAX_TOTAL - copy_selected(video, stage / video_name, MAX_TOTAL)
+        remaining = MAX_TOTAL - copy_selected(video, stage / video_name, MAX_TOTAL, expected_video_signature)
         entries = {video_name: 'video'}
         if replay is not None:
             copy_selected(replay, stage / 'replay.dat', min(REPLAY_LIMIT, remaining))
